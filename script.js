@@ -1,33 +1,96 @@
-/* ═══════════════════════════════════════
-   MASTER OF MASTERS — SOLAR INTELLIGENCE ENGINE
-   script.js
-═══════════════════════════════════════ */
-
-/* CONFIG */
+/* ── CONFIG ── */
 const WA_NUM = "27820649768";
 const wa = msg => window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`,'_blank');
 const zar = n => 'R\u00a0' + Math.round(n).toLocaleString('en-ZA');
 
-/* ═══════════════════════════════════════
-   SCROLL REVEAL
-═══════════════════════════════════════ */
+/* ── CUSTOM CURSOR ── */
+const cur = document.getElementById('cursor');
+const curRing = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+function animRing(){
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  curRing.style.left=rx+'px'; curRing.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+/* ── HERO PARTICLES ── */
+(()=>{
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W,H,pts=[];
+  function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+  resize(); window.addEventListener('resize',resize);
+
+  for(let i=0;i<55;i++){
+    pts.push({
+      x:Math.random()*W, y:Math.random()*H,
+      vx:(Math.random()-.5)*0.3, vy:(Math.random()-.5)*0.3,
+      r:Math.random()*1.5+0.5,
+      o:Math.random()*0.5+0.1,
+      pulse:Math.random()*Math.PI*2
+    });
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.pulse+=0.012;
+      if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+      const ao = p.o + Math.sin(p.pulse)*0.15;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,232,118,${ao})`;
+      ctx.shadowBlur=8; ctx.shadowColor='rgba(0,232,118,0.5)';
+      ctx.fill();
+    });
+    // draw lines between close particles
+    ctx.shadowBlur=0;
+    for(let i=0;i<pts.length;i++){
+      for(let j=i+1;j<pts.length;j++){
+        const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<120){
+          ctx.beginPath();
+          ctx.moveTo(pts[i].x,pts[i].y);
+          ctx.lineTo(pts[j].x,pts[j].y);
+          ctx.strokeStyle=`rgba(0,232,118,${(1-d/120)*0.07})`;
+          ctx.lineWidth=0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── SCROLL REVEAL ── */
 const ro = new IntersectionObserver(entries=>{
   entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
-},{threshold:.1});
+},{threshold:.08});
 document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
 
-/* ═══════════════════════════════════════
-   FAQ
-═══════════════════════════════════════ */
+/* ── FAQ ── */
 function toggleFaq(item){
   const open = item.classList.contains('open');
   document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
   if(!open) item.classList.add('open');
 }
 
-/* ═══════════════════════════════════════
-   WIZARD STATE
-═══════════════════════════════════════ */
+/* ── DASHBOARD TABS ── */
+function switchTab(name, btn){
+  document.querySelectorAll('.dash-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.dash-tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+/* ── WIZARD STATE ── */
 const S = {loc:'', prop:'', bill:2500, ls:'', name:'', phone:'', email:'', area:''};
 let curQ = 1;
 
@@ -45,7 +108,7 @@ function pick(el){
 function billChange(el){
   S.bill = parseInt(el.value);
   const pct = ((S.bill-500)/(20000-500))*100;
-  el.style.background = `linear-gradient(to right,var(--volt) ${pct}%,var(--rim) ${pct}%)`;
+  el.style.background = `linear-gradient(to right,var(--volt) ${pct}%,rgba(120,160,255,0.11) ${pct}%)`;
   document.getElementById('bill-disp').textContent = zar(S.bill);
   updateDash();
 }
@@ -67,12 +130,9 @@ function goQ(n){
   document.getElementById('calculator').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-/* ═══════════════════════════════════════
-   LIVE DASHBOARD
-═══════════════════════════════════════ */
+/* ── LIVE DASHBOARD ── */
 function updateDash(){
   if(!S.bill) return;
-
   const TARIFF=2.80, SUN=5.8, EFF=0.80, CPK=9500;
   const BAT={critical:1.48, moderate:1.35, minor:1.18, none:1.08};
   const COV={house:0.88, townhouse:0.82, business:0.75, farm:0.85, industrial:0.70, school:0.78};
@@ -92,7 +152,9 @@ function updateDash(){
   const sysType = S.ls==='none'?'Grid-Tied':S.ls==='minor'?'Hybrid (light)':'Off-Grid Hybrid';
 
   document.getElementById('dash-idle').style.display='none';
-  document.getElementById('dash-live').classList.add('show');
+  const live = document.getElementById('dash-live');
+  live.classList.add('show');
+  document.getElementById('status-dot').classList.add('live');
   document.getElementById('dash-status-txt').textContent = 'LIVE · UPDATING';
 
   animNum('dh-saving', saving, zar);
@@ -132,24 +194,21 @@ function updateDash(){
   window._calc = {kwp, saving, cost, payback, panels, inv, bat, sysType};
 }
 
-/* Animated number */
+/* Animated counter */
 function animNum(id, to, fmt){
   const el = document.getElementById(id);
-  const from = 0;
-  const dur = 900;
+  const dur = 950;
   const start = performance.now();
   function step(ts){
     const p = Math.min((ts-start)/dur,1);
-    const ep = 1-Math.pow(1-p,3);
-    el.textContent = fmt(Math.round(from+(to-from)*ep));
+    const ep = 1-Math.pow(1-p,4);
+    el.textContent = fmt(Math.round(to*ep));
     if(p<1) requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
 }
 
-/* ═══════════════════════════════════════
-   CALCULATE & SEND
-═══════════════════════════════════════ */
+/* ── CALCULATE & SEND ── */
 function calculate(){
   S.email = document.getElementById('cap-email').value.trim();
   S.area  = document.getElementById('cap-area').value.trim();
@@ -187,9 +246,7 @@ I would like to book a free on-site assessment to confirm these figures and rece
   wa(msg);
 }
 
-/* ═══════════════════════════════════════
-   CONSTRUCTION WA
-═══════════════════════════════════════ */
+/* ── CONSTRUCTION WA ── */
 function sendBuildWA(){
   const name   = document.getElementById('b-name').value.trim();
   const phone  = document.getElementById('b-phone').value.trim();
@@ -198,9 +255,7 @@ function sendBuildWA(){
   const budget = document.getElementById('b-budget').value;
   const time   = document.getElementById('b-time').value;
   const detail = document.getElementById('b-detail').value.trim();
-
   if(!name||!phone){alert('Please enter your name and WhatsApp number.');return;}
-
   const msg =
 `🏗️ CONSTRUCTION QUOTE ENQUIRY — Master of Masters
 
@@ -221,13 +276,11 @@ I would like to arrange a free site consultation and receive a written, itemised
   wa(msg);
 }
 
-/* ═══════════════════════════════════════
-   BILL SLIDER INIT
-═══════════════════════════════════════ */
+/* ── BILL SLIDER INIT ── */
 (()=>{
   const el = document.getElementById('bill-range');
   if(el){
     const pct = ((2500-500)/(20000-500))*100;
-    el.style.background = `linear-gradient(to right,var(--volt) ${pct}%,var(--rim) ${pct}%)`;
+    el.style.background = `linear-gradient(to right,var(--volt) ${pct}%,rgba(120,160,255,0.11) ${pct}%)`;
   }
 })();

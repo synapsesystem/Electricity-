@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Quest — Gamified Habit Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1120;
+  --surface:#131b30;
+  --surface-2:#1a2440;
+  --surface-3:#101828;
+  --border:#28345a;
+  --border-soft:#1f2a4a;
+  --text:#e8ecf8;
+  --text-muted:#8f9bc2;
+  --text-faint:#5f6b90;
+  --cyan:#35d0ea;
+  --indigo:#7c7ff0;
+  --gold:#ffc247;
+  --gold-deep:#f5a623;
+  --ember:#ff6b5e;
+  --ember-2:#ff9f43;
+  --green:#34d399;
+  --green-2:#10b981;
+  --danger:#f87171;
+  --font-display:'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-body:'Inter', 'Segoe UI', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+}
+
+body{
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(124,127,240,0.16), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 0%, rgba(53,208,234,0.10), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  padding:2rem 1rem 4rem;
+  min-height:100vh;
+}
+
+.container{ max-width:1120px; margin:0 auto; }
+
+/* ---------- Header ---------- */
+header{ text-align:center; margin-bottom:2rem; }
+
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  letter-spacing:2.5px;
+  color:var(--text-faint);
+  text-transform:uppercase;
+  margin-bottom:0.6rem;
+}
+
+header h1{
+  font-family:var(--font-display);
+  font-size:2.1rem;
+  font-weight:700;
+  letter-spacing:0.2px;
+  background:linear-gradient(90deg, var(--cyan), var(--indigo));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+/* ---------- Player HUD ---------- */
+.hud-card{
+  background:linear-gradient(145deg, var(--surface-2), var(--surface));
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:1.4rem 1.6rem;
+  margin-bottom:1.5rem;
+  display:grid;
+  grid-template-columns:auto 1fr auto auto;
+  align-items:center;
+  gap:1.6rem;
+  position:relative;
+  overflow:hidden;
+}
+.hud-card::before{
+  content:'';
+  position:absolute; inset:0;
+  background:radial-gradient(circle at 0% 0%, rgba(124,127,240,0.12), transparent 45%);
+  pointer-events:none;
+}
+
+@media (max-width:760px){
+  .hud-card{ grid-template-columns:1fr 1fr; row-gap:1.2rem; }
+}
+
+.level-badge{
+  position:relative;
+  width:74px; height:74px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.level-badge svg{ position:absolute; inset:0; transform:rotate(-90deg); }
+.level-badge .ring-bg{ fill:none; stroke:var(--border); stroke-width:6; }
+.level-badge .ring-fg{
+  fill:none; stroke:url(#levelGradient); stroke-width:6; stroke-linecap:round;
+  transition:stroke-dashoffset 0.6s cubic-bezier(.4,0,.2,1);
+}
+.level-badge .level-num{
+  font-family:var(--font-display); font-weight:700; font-size:1.5rem; color:var(--gold);
+  position:relative; z-index:1;
+}
+.level-badge .level-num small{ display:block; font-family:var(--font-mono); font-size:0.55rem; color:var(--text-faint); font-weight:500; letter-spacing:1px; }
+
+.hud-stat-block{ min-width:0; }
+.hud-stat-label{ font-family:var(--font-mono); font-size:0.68rem; color:var(--text-faint); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:0.4rem; }
+.xp-bar-track{ background:var(--surface-3); border:1px solid var(--border-soft); border-radius:20px; height:14px; overflow:hidden; }
+.xp-bar-fill{
+  height:100%; border-radius:20px;
+  background:linear-gradient(90deg, var(--gold-deep), var(--gold));
+  transition:width 0.6s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 0 12px rgba(255,194,71,0.5);
+}
+.xp-text{ font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted); margin-top:0.4rem; }
+
+.streak-block{ text-align:center; }
+.streak-flame{ font-size:1.7rem; display:inline-block; animation:flicker 2.4s ease-in-out infinite; filter:drop-shadow(0 0 8px rgba(255,107,94,0.5)); }
+.streak-flame.out{ filter:grayscale(1) opacity(0.4); animation:none; }
+@keyframes flicker{
+  0%,100%{ transform:scale(1) rotate(0deg); }
+  25%{ transform:scale(1.06) rotate(-2deg); }
+  50%{ transform:scale(0.97) rotate(1deg); }
+  75%{ transform:scale(1.04) rotate(2deg); }
+}
+.streak-num{ font-family:var(--font-display); font-weight:700; font-size:1.3rem; color:var(--ember-2); line-height:1.1; }
+.streak-label{ font-family:var(--font-mono); font-size:0.65rem; color:var(--text-faint); text-transform:uppercase; letter-spacing:1px; }
+
+.lifetime-block{ text-align:center; padding-left:1.6rem; border-left:1px solid var(--border-soft); }
+@media (max-width:760px){ .lifetime-block{ border-left:none; padding-left:0; } }
+.lifetime-num{ font-family:var(--font-display); font-weight:700; font-size:1.3rem; color:var(--cyan); }
+.lifetime-label{ font-family:var(--font-mono); font-size:0.65rem; color:var(--text-faint); text-transform:uppercase; letter-spacing:1px; }
+
+hr{ border:0; height:1px; background:var(--border-soft); margin:2.2rem 0; }
+h2{ font-family:var(--font-display); color:var(--text); font-size:1.15rem; font-weight:600; margin-bottom:1rem; }
+h3{ color:var(--text-muted); font-size:0.95rem; font-weight:600; margin-bottom:0.9rem; }
+
+.analytics-section, .overview-section, .habits-section, .achievements-section{
+  background:var(--surface);
+  padding:1.5rem;
+  border-radius:14px;
+  border:1px solid var(--border-soft);
+}
+
+/* ---------- Charts ---------- */
+.charts-container{ display:grid; grid-template-columns:1fr; gap:1.4rem; }
+@media (min-width:768px){ .charts-container{ grid-template-columns:1fr 1fr; } }
+
+.chart-card{ background:var(--surface-3); padding:1.1rem; border-radius:10px; border:1px solid var(--border-soft); min-height:230px; }
+
+.bar-chart{ display:flex; align-items:flex-end; justify-content:space-around; height:150px; padding-top:10px; }
+.chart-bar-wrapper{ display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; width:13%; }
+.chart-bar{ width:100%; min-height:3px; background:linear-gradient(to top, var(--indigo), var(--cyan)); border-radius:4px 4px 0 0; transition:height 0.4s ease; }
+.chart-bar.complete{ background:linear-gradient(to top, var(--green-2), var(--green)); }
+.chart-label{ font-family:var(--font-mono); font-size:0.68rem; margin-top:0.5rem; color:var(--text-faint); }
+
+.radar-svg{ width:100%; height:210px; display:block; }
+.radar-grid{ fill:none; stroke:var(--border-soft); stroke-width:1; }
+.radar-axis{ stroke:var(--border-soft); stroke-width:1; }
+.radar-poly{ fill:rgba(124,127,240,0.25); stroke:var(--indigo); stroke-width:2; stroke-linejoin:round; transition:all 0.4s ease; }
+.radar-dot{ fill:var(--cyan); }
+.radar-axis-label{ font-family:var(--font-mono); font-size:8.5px; fill:var(--text-muted); text-anchor:middle; }
+.radar-empty{ display:flex; align-items:center; justify-content:center; height:100%; color:var(--text-faint); font-size:0.85rem; text-align:center; padding:1rem; }
+
+/* ---------- Week overview ---------- */
+.week-nav{ display:flex; align-items:center; justify-content:space-between; margin-bottom:1.1rem; gap:0.75rem; flex-wrap:wrap; }
+.week-nav-btn{
+  background:var(--surface-3); border:1px solid var(--border); color:var(--text);
+  width:36px; height:36px; border-radius:8px; cursor:pointer; font-size:1rem;
+  display:flex; align-items:center; justify-content:center; transition:background 0.15s ease, border-color 0.15s ease;
+}
+.week-nav-btn:hover{ background:var(--surface-2); border-color:var(--indigo); }
+.week-nav-btn:focus-visible, button:focus-visible, input:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
+.week-nav-title{ font-family:var(--font-display); font-weight:600; font-size:1.02rem; text-align:center; }
+.week-nav-sub{ font-family:var(--font-mono); font-size:0.72rem; color:var(--text-faint); text-align:center; margin-top:2px; }
+
+.weeks-progress-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:1rem; }
+.week-progress-card{ background:var(--surface-3); padding:1rem; border-radius:8px; border:1px solid var(--border-soft); display:flex; flex-direction:column; gap:0.5rem; }
+.progress-bar-container{ background:var(--border-soft); border-radius:20px; overflow:hidden; width:100%; height:20px; }
+.progress-bar{ background:linear-gradient(to right, var(--green-2), var(--green)); height:100%; width:0%; text-align:center; font-size:0.75rem; line-height:20px; font-weight:700; color:#04140f; transition:width 0.4s ease; }
+
+/* ---------- Habit table ---------- */
+.habits-header-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem; }
+.add-habit-btn{
+  font-family:var(--font-body); font-weight:600; font-size:0.85rem;
+  background:linear-gradient(135deg, var(--indigo), var(--cyan)); color:#08101f;
+  border:none; padding:0.55rem 1rem; border-radius:8px; cursor:pointer;
+  transition:transform 0.15s ease, box-shadow 0.15s ease;
+}
+.add-habit-btn:hover{ transform:translateY(-1px); box-shadow:0 4px 14px rgba(53,208,234,0.25); }
+
+.add-habit-form{
+  display:none; grid-template-columns:64px 1fr 100px auto; gap:0.6rem; align-items:center;
+  background:var(--surface-3); border:1px solid var(--border-soft); border-radius:10px; padding:0.9rem; margin-bottom:1.1rem;
+}
+.add-habit-form.open{ display:grid; }
+@media (max-width:640px){ .add-habit-form{ grid-template-columns:1fr; } }
+.add-habit-form input{
+  background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+  border-radius:6px; padding:0.5rem 0.6rem; font-family:var(--font-body); font-size:0.9rem;
+}
+.add-habit-form button{
+  background:var(--green-2); color:#04140f; border:none; border-radius:6px; padding:0.5rem 0.9rem;
+  font-weight:600; cursor:pointer; font-size:0.85rem;
+}
+
+.table-responsive{ overflow-x:auto; }
+.habit-table{ width:100%; border-collapse:collapse; text-align:left; }
+.habit-table th, .habit-table td{ padding:0.7rem 0.6rem; border-bottom:1px solid var(--border-soft); }
+.habit-table th{ background:var(--surface-3); color:var(--text-muted); font-weight:600; text-transform:uppercase; font-size:0.75rem; letter-spacing:0.5px; }
+.col-habits{ width:26%; } .col-goals{ width:14%; }
+.habit-name{ font-weight:500; }
+.habit-goal{ color:var(--cyan); font-weight:700; text-align:center; }
+.habit-goal .goal-progress{ font-family:var(--font-mono); font-weight:500; font-size:0.68rem; color:var(--text-faint); display:block; margin-top:2px; }
+.habit-table td:not(.habit-name):not(.habit-goal):not(.habit-actions){ text-align:center; }
+.habit-actions{ text-align:center; }
+.delete-habit-btn{
+  background:transparent; border:1px solid var(--border); color:var(--text-faint);
+  width:28px; height:28px; border-radius:6px; cursor:pointer; font-size:0.85rem; line-height:1;
+  transition:all 0.15s ease;
+}
+.delete-habit-btn:hover{ border-color:var(--danger); color:var(--danger); }
+
+.habit-table input[type="checkbox"]{
+  appearance:none; -webkit-appearance:none; width:22px; height:22px;
+  border:2px solid var(--border); border-radius:5px; background:transparent; cursor:pointer;
+  position:relative; transition:all 0.2s ease;
+}
+.habit-table input[type="checkbox"]:hover{ border-color:var(--cyan); }
+.habit-table input[type="checkbox"]:checked{ background:var(--cyan); border-color:var(--cyan); }
+.habit-table input[type="checkbox"]:checked::after{
+  content:'✓'; position:absolute; color:#04140f; font-size:14px; font-weight:bold;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+}
+.today-col{ background:rgba(53,208,234,0.06); }
+
+.empty-habits{ text-align:center; color:var(--text-faint); padding:2rem 1rem; font-size:0.9rem; }
+
+/* ---------- Achievements ---------- */
+.badge-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:0.9rem; }
+.badge{
+  background:var(--surface-3); border:1px solid var(--border-soft); border-radius:10px;
+  padding:0.9rem; text-align:center; transition:all 0.2s ease;
+}
+.badge.locked{ opacity:0.4; filter:grayscale(0.6); }
+.badge.unlocked{ border-color:var(--gold-deep); box-shadow:0 0 0 1px rgba(255,194,71,0.15), 0 4px 14px rgba(255,194,71,0.08); }
+.badge-icon{ font-size:1.7rem; margin-bottom:0.4rem; }
+.badge-name{ font-family:var(--font-display); font-weight:600; font-size:0.82rem; margin-bottom:0.2rem; }
+.badge-desc{ font-family:var(--font-mono); font-size:0.65rem; color:var(--text-faint); line-height:1.3; }
+
+/* ---------- Toasts & confetti ---------- */
+#toastContainer{ position:fixed; top:1rem; right:1rem; z-index:1000; display:flex; flex-direction:column; gap:0.6rem; align-items:flex-end; }
+.toast{
+  background:linear-gradient(135deg, var(--surface-2), var(--surface-3));
+  border:1px solid var(--gold-deep); border-radius:10px; padding:0.8rem 1.1rem;
+  font-family:var(--font-body); font-size:0.85rem; color:var(--text);
+  box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  animation:toastIn 0.3s ease, toastOut 0.4s ease 3.4s forwards;
+  max-width:280px;
+}
+.toast strong{ color:var(--gold); font-family:var(--font-display); }
+@keyframes toastIn{ from{ opacity:0; transform:translateX(30px);} to{ opacity:1; transform:translateX(0);} }
+@keyframes toastOut{ to{ opacity:0; transform:translateX(30px);} }
+
+#confettiCanvas{ position:fixed; inset:0; pointer-events:none; z-index:999; width:100%; height:100%; }
+
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+<div id="toastContainer" aria-live="polite"></div>
+
+<div class="container">
+    <header>
+        <div class="eyebrow">Season 1 · Habit Quest</div>
+        <h1>pov: I literally turned my life into a game</h1>
+    </header>
+
+    <!-- PLAYER HUD -->
+    <section class="hud-card" aria-label="Player status">
+        <div class="level-badge">
+            <svg viewBox="0 0 74 74" width="74" height="74">
+                <defs>
+                    <linearGradient id="levelGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#f5a623"/>
+                        <stop offset="100%" stop-color="#ffc247"/>
+                    </linearGradient>
+                </defs>
+                <circle class="ring-bg" cx="37" cy="37" r="32"></circle>
+                <circle class="ring-fg" id="levelRing" cx="37" cy="37" r="32" stroke-dasharray="201" stroke-dashoffset="201"></circle>
+            </svg>
+            <div class="level-num" id="levelNum">1<small>LVL</small></div>
+        </div>
+        <div class="hud-stat-block">
+            <div class="hud-stat-label">Experience</div>
+            <div class="xp-bar-track"><div class="xp-bar-fill" id="xpBarFill" style="width:0%;"></div></div>
+            <div class="xp-text" id="xpText">0 / 100 XP to next level</div>
+        </div>
+        <div class="streak-block">
+            <div><span class="streak-flame" id="streakFlame">🔥</span></div>
+            <div class="streak-num" id="streakNum">0</div>
+            <div class="streak-label">Day Streak</div>
+        </div>
+        <div class="lifetime-block">
+            <div class="lifetime-num" id="lifetimeNum">0</div>
+            <div class="lifetime-label">Total Check-ins</div>
+        </div>
+    </section>
+
+    <!-- SECTION 1: VISUAL ANALYTICS & CHARTS -->
+    <section class="analytics-section">
+        <h2>Performance Analytics</h2>
+        <div class="charts-container">
+            <div class="chart-card">
+                <h3>Weekly Completion Rate</h3>
+                <div class="bar-chart" id="weeklyBarChart"></div>
+            </div>
+            <div class="chart-card">
+                <h3>Habit Consistency Breakdown</h3>
+                <div id="habitLineChart"></div>
+            </div>
+        </div>
+    </section>
+
+    <hr>
+
+    <!-- SECTION 2: WEEKLY OVERVIEW PROGRESS -->
+    <section class="overview-section">
+        <h2>Overall Progress</h2>
+        <div class="week-nav">
+            <button class="week-nav-btn" id="prevWeekBtn" aria-label="Previous week">‹</button>
+            <div>
+                <div class="week-nav-title" id="weekNavTitle">Week 1</div>
+                <div class="week-nav-sub" id="weekNavSub"></div>
+            </div>
+            <button class="week-nav-btn" id="nextWeekBtn" aria-label="Next week">›</button>
+        </div>
+        <div class="weeks-progress-grid">
+            <div class="week-progress-card">
+                <span>This week</span>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="week-progress" style="width:0%;">0%</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr>
+
+    <!-- SECTION 3: DAILY HABITS GRID -->
+    <section class="habits-section">
+        <div class="habits-header-row">
+            <h2 style="margin:0;">Daily Habits</h2>
+            <button class="add-habit-btn" id="toggleAddHabit">+ Add Habit</button>
+        </div>
+        <div class="add-habit-form" id="addHabitForm">
+            <input type="text" id="newHabitEmoji" placeholder="🎯" maxlength="4" aria-label="Habit emoji">
+            <input type="text" id="newHabitName" placeholder="Habit name (e.g. Meditate 10 min)" aria-label="Habit name">
+            <input type="number" id="newHabitGoal" placeholder="Goal" min="1" aria-label="Monthly goal">
+            <button id="confirmAddHabit">Add</button>
+        </div>
+        <div class="table-responsive">
+            <table class="habit-table" id="habitTable">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="col-habits">Daily Habits</th>
+                        <th rowspan="2" class="col-goals">Goal</th>
+                        <th colspan="7" class="col-week-title" id="weekTitleCell">Week 1</th>
+                        <th rowspan="2" class="habit-actions"><span class="sr-only">Actions</span></th>
+                    </tr>
+                    <tr id="dayHeaderRow">
+                        <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+                    </tr>
+                </thead>
+                <tbody id="habitTableBody"></tbody>
+            </table>
+        </div>
+        <div class="empty-habits" id="emptyHabitsMsg" style="display:none;">No habits yet — add your first one above to start leveling up.</div>
+    </section>
+
+    <hr>
+
+    <!-- SECTION 4: ACHIEVEMENTS -->
+    <section class="achievements-section">
+        <h2>Achievements</h2>
+        <div class="badge-grid" id="badgeGrid"></div>
+    </section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const STORAGE_KEY = 'habitQuestData_v2';
+    const DAYS = ['sun','mon','tue','wed','thu','fri','sat'];
+    const DAY_LABELS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const XP_PER_CHECK = 10;
+    const XP_PER_LEVEL = 100;
+
+    const DEFAULT_HABITS = [
+        { id:'wake-up', emoji:'⏰', name:'Wake up at 06:00', goal:25 },
+        { id:'workout', emoji:'🏋️', name:'Workout', goal:26 },
+        { id:'read', emoji:'📚', name:'Read 20 Pages', goal:22 },
+        { id:'budget', emoji:'💰', name:'Budget Tracking', goal:23 }
+    ];
+
+    const BADGES = [
+        { id:'first-step', icon:'🌱', name:'First Step', desc:'Complete your first habit', test: s => s.totalChecks >= 1 },
+        { id:'getting-started', icon:'🚀', name:'Getting Started', desc:'Log 10 check-ins', test: s => s.totalChecks >= 10 },
+        { id:'century', icon:'💯', name:'Century Club', desc:'Log 100 check-ins', test: s => s.totalChecks >= 100 },
+        { id:'week-streak', icon:'🔥', name:'One Week Strong', desc:'Reach a 7 day streak', test: s => s.streak >= 7 },
+        { id:'month-streak', icon:'⚡', name:'Unstoppable', desc:'Reach a 30 day streak', test: s => s.streak >= 30 },
+        { id:'perfect-week', icon:'🏆', name:'Perfect Week', desc:'Complete every habit, every day, in one week', test: s => s.hasPerfectWeek },
+        { id:'collector', icon:'🗂️', name:'Habit Collector', desc:'Track 6 or more habits at once', test: s => s.habits.length >= 6 },
+        { id:'level-5', icon:'👑', name:'Level 5', desc:'Reach level 5', test: s => s.level >= 5 }
+    ];
+
+    // ---------- State ----------
+    function defaultState(){
+        const today = new Date();
+        const startDate = new Date(today);
+        startDate.setDate(today.getDate() - today.getDay()); // most recent Sunday
+        return {
+            startDate: dateToKey(startDate),
+            habits: DEFAULT_HABITS.map(h => ({...h})),
+            checks: {},
+            unlockedBadges: []
+        };
+    }
+
+    function loadState(){
+        try{
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if(!raw) return defaultState();
+            const parsed = JSON.parse(raw);
+            if(!parsed.habits || !parsed.startDate) return defaultState();
+            return parsed;
+        }catch(e){
+            return defaultState();
+        }
+    }
+
+    function saveState(){
+        try{
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }catch(e){ /* storage unavailable, fail silently */ }
+    }
+
+    let state = loadState();
+    let currentWeekOffset = 0; // 0 = the week containing state.startDate's "current" week; navigable +/-
+
+    // ---------- Date helpers ----------
+    function dateToKey(d){
+        return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    }
+    function keyToDate(k){
+        const [y,m,d] = k.split('-').map(Number);
+        return new Date(y, m-1, d);
+    }
+    function getWeekStartDate(offset){
+        const base = keyToDate(state.startDate);
+        const d = new Date(base);
+        d.setDate(base.getDate() + offset*7);
+        return d;
+    }
+    function formatShort(d){
+        return d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+    }
+    function checkKey(weekOffset, habitId, day){
+        return weekOffset + '|' + habitId + '|' + day;
+    }
+
+    // ---------- Rendering: habit table for current week ----------
+    function renderWeekTitle(){
+        const start = getWeekStartDate(currentWeekOffset);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        document.getElementById('weekNavTitle').textContent =
+            currentWeekOffset === 0 ? 'This Week' : (currentWeekOffset > 0 ? `${currentWeekOffset} week${currentWeekOffset>1?'s':''} ahead` : `${Math.abs(currentWeekOffset)} week${currentWeekOffset<-1?'s':''} ago`);
+        document.getElementById('weekNavSub').textContent = `${formatShort(start)} – ${formatShort(end)}`;
+        document.getElementById('weekTitleCell').textContent = `${formatShort(start)} – ${formatShort(end)}`;
+    }
+
+    function isToday(weekOffset, dayIndex){
+        const start = getWeekStartDate(weekOffset);
+        const d = new Date(start);
+        d.setDate(start.getDate() + dayIndex);
+        return dateToKey(d) === dateToKey(new Date());
+    }
+
+    function renderHabitTable(){
+        const tbody = document.getElementById('habitTableBody');
+        tbody.innerHTML = '';
+        const emptyMsg = document.getElementById('emptyHabitsMsg');
+        emptyMsg.style.display = state.habits.length ? 'none' : 'block';
+
+        state.habits.forEach(habit => {
+            const tr = document.createElement('tr');
+
+            const nameTd = document.createElement('td');
+            nameTd.className = 'habit-name';
+            nameTd.textContent = `${habit.emoji} ${habit.name}`;
+            tr.appendChild(nameTd);
+
+            const goalTd = document.createElement('td');
+            goalTd.className = 'habit-goal';
+            const lifetimeForHabit = countLifetimeChecks(habit.id);
+            goalTd.innerHTML = `${habit.goal}<span class="goal-progress">${lifetimeForHabit}/${habit.goal} logged</span>`;
+            tr.appendChild(goalTd);
+
+            DAYS.forEach((day, i) => {
+                const td = document.createElement('td');
+                if(isToday(currentWeekOffset, i)) td.classList.add('today-col');
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.setAttribute('data-day', day);
+                cb.setAttribute('data-habit', habit.id);
+                cb.checked = !!state.checks[checkKey(currentWeekOffset, habit.id, day)];
+                cb.addEventListener('change', () => onCheckboxChange(habit.id, day, cb.checked));
+                td.appendChild(cb);
+                tr.appendChild(td);
+            });
+
+            const actionTd = document.createElement('td');
+            actionTd.className = 'habit-actions';
+            const delBtn = document.createElement('button');
+            delBtn.className = 'delete-habit-btn';
+            delBtn.setAttribute('aria-label', `Delete ${habit.name}`);
+            delBtn.textContent = '✕';
+            delBtn.addEventListener('click', () => deleteHabit(habit.id));
+            actionTd.appendChild(delBtn);
+            tr.appendChild(actionTd);
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    function countLifetimeChecks(habitId){
+        let count = 0;
+        Object.keys(state.checks).forEach(k => {
+            const [, hId] = k.split('|');
+            if(hId === habitId && state.checks[k]) count++;
+        });
+        return count;
+    }
+
+    function onCheckboxChange(habitId, day, checked){
+        const key = checkKey(currentWeekOffset, habitId, day);
+        if(checked){ state.checks[key] = true; } else { delete state.checks[key]; }
+        saveState();
+        renderAll();
+    }
+
+    function deleteHabit(habitId){
+        state.habits = state.habits.filter(h => h.id !== habitId);
+        saveState();
+        renderAll();
+    }
+
+    // ---------- Week progress bar ----------
+    function renderWeekProgress(){
+        const total = state.habits.length * 7;
+        let checked = 0;
+        state.habits.forEach(h => DAYS.forEach(d => { if(state.checks[checkKey(currentWeekOffset, h.id, d)]) checked++; }));
+        const pct = total > 0 ? Math.round((checked/total)*100) : 0;
+        const bar = document.getElementById('week-progress');
+        bar.style.width = pct + '%';
+        bar.textContent = pct + '%';
+    }
+
+    // ---------- Bar chart: completion per day this week ----------
+    function renderBarChart(){
+        const container = document.getElementById('weeklyBarChart');
+        container.innerHTML = '';
+        const totalHabits = state.habits.length;
+
+        DAYS.forEach((day, i) => {
+            let count = 0;
+            state.habits.forEach(h => { if(state.checks[checkKey(currentWeekOffset, h.id, day)]) count++; });
+            const pct = totalHabits > 0 ? (count/totalHabits)*100 : 0;
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'chart-bar-wrapper';
+
+            const bar = document.createElement('div');
+            bar.className = 'chart-bar' + (totalHabits > 0 && count === totalHabits ? ' complete' : '');
+            bar.style.height = pct + '%';
+            bar.title = `${count}/${totalHabits} completed`;
+
+            const label = document.createElement('span');
+            label.className = 'chart-label';
+            label.textContent = DAY_LABELS[i].slice(0,3).toUpperCase();
+
+            wrapper.appendChild(bar);
+            wrapper.appendChild(label);
+            container.appendChild(wrapper);
+        });
+    }
+
+    // ---------- Radar / consistency chart ----------
+    function renderRadarChart(){
+        const container = document.getElementById('habitLineChart');
+        container.innerHTML = '';
+        const habits = state.habits;
+
+        if(habits.length < 3){
+            const wrap = document.createElement('div');
+            wrap.className = 'radar-empty';
+            wrap.textContent = habits.length === 0
+                ? 'Add habits to see your consistency breakdown.'
+                : 'Add at least 3 habits to unlock the radar view. Meanwhile, here\'s the weekly rate per habit:';
+            container.appendChild(wrap);
+            if(habits.length > 0){
+                const barsWrap = document.createElement('div');
+                barsWrap.style.padding = '0 0.5rem 0.5rem';
+                habits.forEach(h => {
+                    let count = 0;
+                    DAYS.forEach(d => { if(state.checks[checkKey(currentWeekOffset, h.id, d)]) count++; });
+                    const pct = Math.round((count/7)*100);
+                    const row = document.createElement('div');
+                    row.style.marginBottom = '0.5rem';
+                    row.innerHTML = `<div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:2px;">${h.emoji} ${h.name} — ${pct}%</div>
+                        <div class="progress-bar-container" style="height:10px;"><div class="progress-bar" style="width:${pct}%;"></div></div>`;
+                    barsWrap.appendChild(row);
+                });
+                container.appendChild(barsWrap);
+            }
+            return;
+        }
+
+        const size = 220, center = size/2, maxR = size/2 - 34;
+        const n = habits.length;
+        const angleStep = (Math.PI*2)/n;
+
+        const percentages = habits.map(h => {
+            let count = 0;
+            DAYS.forEach(d => { if(state.checks[checkKey(currentWeekOffset, h.id, d)]) count++; });
+            return (count/7);
+        });
+
+        let svg = `<svg viewBox="0 0 ${size} ${size}" class="radar-svg" role="img" aria-label="Habit consistency radar chart">`;
+
+        // grid rings
+        [0.25, 0.5, 0.75, 1].forEach(level => {
+            let pts = [];
+            for(let i=0;i<n;i++){
+                const angle = -Math.PI/2 + i*angleStep;
+                const r = level*maxR;
+                pts.push(`${center + r*Math.cos(angle)},${center + r*Math.sin(angle)}`);
+            }
+            svg += `<polygon class="radar-grid" points="${pts.join(' ')}"></polygon>`;
+        });
+
+        // axes + labels
+        habits.forEach((h,i) => {
+            const angle = -Math.PI/2 + i*angleStep;
+            const x = center + maxR*Math.cos(angle);
+            const y = center + maxR*Math.sin(angle);
+            svg += `<line class="radar-axis" x1="${center}" y1="${center}" x2="${x}" y2="${y}"></line>`;
+            const lx = center + (maxR+16)*Math.cos(angle);
+            const ly = center + (maxR+16)*Math.sin(angle);
+            svg += `<text class="radar-axis-label" x="${lx}" y="${ly}">${h.emoji}</text>`;
+        });
+
+        // data polygon
+        let dataPts = [];
+        percentages.forEach((p,i) => {
+            const angle = -Math.PI/2 + i*angleStep;
+            const r = p*maxR;
+            dataPts.push({ x: center + r*Math.cos(angle), y: center + r*Math.sin(angle) });
+        });
+        svg += `<polygon class="radar-poly" points="${dataPts.map(p=>`${p.x},${p.y}`).join(' ')}"></polygon>`;
+        dataPts.forEach(p => { svg += `<circle class="radar-dot" cx="${p.x}" cy="${p.y}" r="2.5"></circle>`; });
+
+        svg += `</svg>`;
+        container.innerHTML = svg;
+    }
+
+    // ---------- Gamification: XP, level, streak ----------
+    function computeGameStats(){
+        let totalChecks = 0;
+        Object.values(state.checks).forEach(v => { if(v) totalChecks++; });
+
+        const totalXP = totalChecks * XP_PER_CHECK;
+        const level = Math.floor(totalXP / XP_PER_LEVEL) + 1;
+        const xpIntoLevel = totalXP % XP_PER_LEVEL;
+
+        // streak: walk backward day by day from today, requiring all current habits checked
+        let streak = 0;
+        if(state.habits.length > 0){
+            const today = new Date();
+            for(let i=0; i<730; i++){
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                const base = keyToDate(state.startDate);
+                const diffDays = Math.round((d - base) / 86400000);
+                const weekOffset = Math.floor(diffDays / 7);
+                const dayIndex = ((diffDays % 7) + 7) % 7;
+                const day = DAYS[dayIndex];
+                const allDone = state.habits.every(h => state.checks[checkKey(weekOffset, h.id, day)]);
+                if(allDone) streak++; else break;
+            }
+        }
+
+        // perfect week check across any known week offsets
+        let hasPerfectWeek = false;
+        const seenWeeks = new Set();
+        Object.keys(state.checks).forEach(k => seenWeeks.add(Number(k.split('|')[0])));
+        seenWeeks.forEach(w => {
+            if(state.habits.length === 0) return;
+            const allDone = state.habits.every(h => DAYS.every(d => state.checks[checkKey(w, h.id, d)]));
+            if(allDone) hasPerfectWeek = true;
+        });
+
+        return { totalChecks, totalXP, level, xpIntoLevel, streak, hasPerfectWeek, habits: state.habits };
+    }
+
+    function renderHUD(stats){
+        document.getElementById('levelNum').innerHTML = `${stats.level}<small>LVL</small>`;
+        const circumference = 201; // 2*pi*32 approx
+        const pct = stats.xpIntoLevel / XP_PER_LEVEL;
+        document.getElementById('levelRing').style.strokeDashoffset = String(circumference * (1-pct));
+        document.getElementById('xpBarFill').style.width = (pct*100) + '%';
+        document.getElementById('xpText').textContent = `${stats.xpIntoLevel} / ${XP_PER_LEVEL} XP to next level`;
+
+        document.getElementById('streakNum').textContent = stats.streak;
+        const flame = document.getElementById('streakFlame');
+        flame.classList.toggle('out', stats.streak === 0);
+
+        document.getElementById('lifetimeNum').textContent = stats.totalChecks;
+    }
+
+    function renderBadges(stats){
+        const grid = document.getElementById('badgeGrid');
+        grid.innerHTML = '';
+        const newlyUnlocked = [];
+
+        BADGES.forEach(badge => {
+            const unlocked = badge.test(stats);
+            if(unlocked && !state.unlockedBadges.includes(badge.id)){
+                newlyUnlocked.push(badge);
+                state.unlockedBadges.push(badge.id);
+            }
+            const div = document.createElement('div');
+            div.className = 'badge ' + (unlocked ? 'unlocked' : 'locked');
+            div.innerHTML = `<div class="badge-icon">${badge.icon}</div><div class="badge-name">${badge.name}</div><div class="badge-desc">${badge.desc}</div>`;
+            grid.appendChild(div);
+        });
+
+        if(newlyUnlocked.length){
+            saveState();
+            newlyUnlocked.forEach(b => showToast(`🏅 Achievement unlocked: <strong>${b.name}</strong>`));
+            fireConfetti();
+        }
+    }
+
+    // ---------- Toast + confetti ----------
+    function showToast(html){
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = html;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+
+    let lastLevel = null;
+    function checkLevelUp(stats){
+        if(lastLevel !== null && stats.level > lastLevel){
+            showToast(`⬆️ Level up! You reached <strong>Level ${stats.level}</strong>`);
+            fireConfetti();
+        }
+        lastLevel = stats.level;
+    }
+
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const ctx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiRunning = false;
+
+    function resizeCanvas(){
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function fireConfetti(){
+        const colors = ['#ffc247','#35d0ea','#7c7ff0','#34d399','#ff6b5e'];
+        for(let i=0;i<70;i++){
+            confettiParticles.push({
+                x: Math.random()*confettiCanvas.width,
+                y: -20 - Math.random()*100,
+                w: 6+Math.random()*6,
+                h: 6+Math.random()*10,
+                color: colors[Math.floor(Math.random()*colors.length)],
+                vy: 2+Math.random()*3,
+                vx: -2+Math.random()*4,
+                rot: Math.random()*360,
+                vrot: -6+Math.random()*12,
+                life: 0
+            });
+        }
+        if(!confettiRunning){ confettiRunning = true; requestAnimationFrame(animateConfetti); }
+    }
+
+    function animateConfetti(){
+        ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+        confettiParticles.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.rot += p.vrot; p.life++;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot * Math.PI/180);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = Math.max(0, 1 - p.life/160);
+            ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+            ctx.restore();
+        });
+        confettiParticles = confettiParticles.filter(p => p.y < confettiCanvas.height + 30 && p.life < 160);
+        if(confettiParticles.length > 0){
+            requestAnimationFrame(animateConfetti);
+        } else {
+            confettiRunning = false;
+            ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+        }
+    }
+
+    // ---------- Add habit form ----------
+    const toggleBtn = document.getElementById('toggleAddHabit');
+    const form = document.getElementById('addHabitForm');
+    toggleBtn.addEventListener('click', () => {
+        form.classList.toggle('open');
+        if(form.classList.contains('open')) document.getElementById('newHabitName').focus();
+    });
+
+    document.getElementById('confirmAddHabit').addEventListener('click', () => {
+        const emojiInput = document.getElementById('newHabitEmoji');
+        const nameInput = document.getElementById('newHabitName');
+        const goalInput = document.getElementById('newHabitGoal');
+
+        const name = nameInput.value.trim();
+        if(!name){ nameInput.focus(); return; }
+        const emoji = emojiInput.value.trim() || '✅';
+        const goal = Math.max(1, parseInt(goalInput.value, 10) || 20);
+        const id = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'') + '-' + Date.now().toString(36);
+
+        state.habits.push({ id, emoji, name, goal });
+        saveState();
+
+        emojiInput.value = ''; nameInput.value = ''; goalInput.value = '';
+        form.classList.remove('open');
+        renderAll();
+    });
+
+    // ---------- Week navigation ----------
+    document.getElementById('prevWeekBtn').addEventListener('click', () => {
+        currentWeekOffset -= 1;
+        renderAll();
+    });
+    document.getElementById('nextWeekBtn').addEventListener('click', () => {
+        currentWeekOffset += 1;
+        renderAll();
+    });
+
+    // ---------- Master render ----------
+    function renderAll(){
+        renderWeekTitle();
+        renderHabitTable();
+        renderWeekProgress();
+        renderBarChart();
+        renderRadarChart();
+        const stats = computeGameStats();
+        renderHUD(stats);
+        checkLevelUp(stats);
+        renderBadges(stats);
+    }
+
+    renderAll();
+});
+</script>
+</body>
+</html>

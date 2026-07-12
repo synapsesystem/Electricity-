@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synapse System — Roadmap Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1120; --surface:#131b30; --surface-2:#1a2440; --surface-3:#101828;
+  --border:#28345a; --border-soft:#1f2a4a; --text:#e8ecf8; --text-muted:#8f9bc2; --text-faint:#5f6b90;
+  --cyan:#35d0ea; --indigo:#7c7ff0; --gold:#ffc247; --gold-deep:#f5a623;
+  --ember:#ff6b5e; --green:#34d399; --green-2:#10b981; --danger:#f87171;
+  --font-display:'Space Grotesk','Segoe UI',sans-serif; --font-body:'Inter','Segoe UI',sans-serif; --font-mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important;}}
+body{
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(124,127,240,0.16), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 0%, rgba(53,208,234,0.10), transparent 55%),
+    var(--bg);
+  color:var(--text); font-family:var(--font-body); padding:2rem 1rem 4rem; min-height:100vh;
+}
+.container{max-width:1100px;margin:0 auto;}
+header{text-align:center;margin-bottom:1.4rem;}
+.eyebrow{font-family:var(--font-mono);font-size:.7rem;letter-spacing:2.5px;color:var(--text-faint);text-transform:uppercase;margin-bottom:.5rem;}
+header h1{font-family:var(--font-display);font-size:2rem;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--indigo));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+header p{color:var(--text-faint);font-size:.85rem;margin-top:.4rem;}
+
+.hud-card{
+  background:linear-gradient(145deg, var(--surface-2), var(--surface));
+  border:1px solid var(--border); border-radius:16px; padding:1.2rem 1.4rem; margin-bottom:1.4rem;
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1rem;
+}
+@media (max-width:700px){.hud-card{grid-template-columns:1fr 1fr;}}
+.hud-item{text-align:center;padding:.4rem;}
+.hud-num{font-family:var(--font-display);font-weight:700;font-size:1.4rem;}
+.hud-num.cyan{color:var(--cyan);} .hud-num.gold{color:var(--gold);} .hud-num.green{color:var(--green);} .hud-num.ember{color:var(--ember);}
+.hud-label{font-family:var(--font-mono);font-size:.62rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:1px;margin-top:.25rem;}
+
+/* tabs */
+.tab-nav{display:flex;gap:.5rem;margin-bottom:1.2rem;background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;padding:.35rem;}
+.tab-btn{flex:1;background:none;border:none;color:var(--text-faint);font-family:var(--font-display);font-weight:600;font-size:.88rem;padding:.6rem;border-radius:9px;cursor:pointer;transition:background .15s ease,color .15s ease;}
+.tab-btn:hover{color:var(--text-muted);}
+.tab-btn.active{background:linear-gradient(90deg,var(--indigo),var(--cyan));color:#0b1120;}
+.tab-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+.card{background:var(--surface);padding:1.4rem;border-radius:14px;border:1px solid var(--border-soft);margin-bottom:1.5rem;}
+h2{font-family:var(--font-display);font-size:1.05rem;font-weight:600;margin-bottom:.3rem;}
+.section-sub{color:var(--text-faint);font-size:.8rem;margin-bottom:1rem;}
+
+.progress-track{background:var(--surface-3);border:1px solid var(--border-soft);border-radius:20px;height:10px;overflow:hidden;margin-bottom:.7rem;}
+.progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--indigo),var(--cyan));transition:width .4s ease;}
+.progress-fill.green{background:linear-gradient(90deg,var(--green-2),var(--green));}
+
+/* today */
+.today-date{font-family:var(--font-mono);font-size:.75rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:1px;margin-bottom:1rem;}
+.today-task{display:flex;align-items:center;gap:.7rem;padding:.7rem .8rem;background:var(--surface-3);border:1px solid var(--border-soft);border-radius:10px;margin-bottom:.6rem;font-size:.95rem;color:var(--text-muted);}
+.today-task input{width:18px;height:18px;accent-color:var(--cyan);cursor:pointer;flex-shrink:0;}
+.today-task.checked{opacity:.6;}
+.today-task.checked span{text-decoration:line-through;}
+.today-empty{color:var(--text-faint);font-size:.88rem;text-align:center;padding:1.5rem;}
+.phase-pill{display:inline-block;font-family:var(--font-mono);font-size:.68rem;color:var(--gold);background:rgba(255,194,71,0.1);border:1px solid rgba(255,194,71,0.3);padding:.3rem .6rem;border-radius:20px;margin-bottom:1rem;}
+
+/* phases (month view) */
+.phase{border:1px solid var(--border-soft);border-radius:12px;padding:1.1rem 1.2rem;margin-bottom:1rem;background:var(--surface-3);}
+.phase.done{border-color:var(--green-2);}
+.phase-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:.5rem;}
+.phase-title{font-family:var(--font-display);font-weight:600;font-size:1rem;}
+.phase-time{font-family:var(--font-mono);font-size:.68rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:1px;}
+.phase-goal{color:var(--text-muted);font-size:.85rem;margin-bottom:.7rem;}
+.task-row{display:flex;align-items:center;gap:.6rem;padding:.35rem 0;font-size:.87rem;color:var(--text-muted);}
+.task-row input[type=checkbox]{width:17px;height:17px;accent-color:var(--cyan);flex-shrink:0;cursor:pointer;}
+.task-row.checked span{color:var(--text-faint);text-decoration:line-through;}
+.milestone{margin-top:.7rem;padding:.7rem .9rem;background:var(--surface-2);border-left:3px solid var(--gold);border-radius:8px;font-size:.82rem;color:var(--text-muted);}
+.milestone strong{color:var(--gold);font-family:var(--font-mono);font-size:.65rem;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:.3rem;}
+
+/* weekly */
+.week-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:.75rem;flex-wrap:wrap;}
+.week-nav-btn{background:var(--surface-3);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:1rem;}
+.week-nav-btn:hover{background:var(--surface-2);border-color:var(--indigo);}
+.week-nav-title{font-family:var(--font-display);font-weight:600;font-size:.95rem;text-align:center;}
+.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.6rem;}
+@media (max-width:760px){.day-grid{grid-template-columns:repeat(2,1fr);}}
+.day-card{background:var(--surface-3);border:1px solid var(--border-soft);border-radius:10px;padding:.7rem;}
+.day-card.today{border-color:var(--cyan);}
+.day-name{font-family:var(--font-mono);font-size:.68rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:1px;margin-bottom:.5rem;}
+.day-task{display:flex;align-items:flex-start;gap:.4rem;font-size:.78rem;color:var(--text-muted);margin-bottom:.4rem;}
+.day-task input{margin-top:2px;accent-color:var(--gold);cursor:pointer;}
+.day-task.checked span{color:var(--text-faint);text-decoration:line-through;}
+
+/* charts */
+.chart-card{background:var(--surface-3);padding:1.1rem;border-radius:10px;border:1px solid var(--border-soft);margin-top:1rem;}
+.chart-title{font-family:var(--font-mono);font-size:.7rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:1px;margin-bottom:.6rem;}
+.line-svg{width:100%;height:200px;display:block;}
+.line-grid{stroke:var(--border-soft);stroke-width:1;}
+.line-path{fill:none;stroke:var(--green);stroke-width:2.5;}
+.line-fill{fill:url(#areaGrad2);opacity:.3;}
+.line-dot{fill:var(--green);}
+.line-axis-label{font-family:var(--font-mono);font-size:9px;fill:var(--text-faint);}
+.empty-chart{display:flex;align-items:center;justify-content:center;height:180px;color:var(--text-faint);font-size:.85rem;text-align:center;padding:1rem;}
+
+.toast-container{position:fixed;top:1rem;right:1rem;z-index:100;display:flex;flex-direction:column;gap:.5rem;}
+.toast{background:var(--surface-2);border:1px solid var(--indigo);border-radius:10px;padding:.7rem 1rem;font-size:.85rem;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:slidein .25s ease;}
+@keyframes slidein{from{transform:translateX(30px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="eyebrow">Synapse System</div>
+    <h1>Roadmap Tracker</h1>
+    <p>Foundation → Prototype → Company → Products → Expansion</p>
+  </header>
+
+  <div class="hud-card">
+    <div class="hud-item"><div class="hud-num cyan" id="statOverall">0%</div><div class="hud-label">Overall progress</div></div>
+    <div class="hud-item"><div class="hud-num gold" id="statPhase">1</div><div class="hud-label">Current phase</div></div>
+    <div class="hud-item"><div class="hud-num green" id="statWeek">0%</div><div class="hud-label">This week</div></div>
+    <div class="hud-item"><div class="hud-num ember" id="statStreak">0</div><div class="hud-label">Week streak</div></div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="day">Day</button>
+    <button class="tab-btn" data-tab="week">Week</button>
+    <button class="tab-btn" data-tab="month">Months / Phases</button>
+  </div>
+
+  <!-- DAY -->
+  <div class="tab-panel active" id="panel-day">
+    <div class="card">
+      <h2>Today</h2>
+      <div class="today-date" id="todayDate"></div>
+      <div class="phase-pill" id="todayPhasePill"></div>
+      <div class="progress-track"><div class="progress-fill" id="todayProgressFill" style="width:0%"></div></div>
+      <div id="todayTasks"></div>
+    </div>
+  </div>
+
+  <!-- WEEK -->
+  <div class="tab-panel" id="panel-week">
+    <div class="card">
+      <h2>Weekly schedule</h2>
+      <div class="section-sub">Mon–Fri: 1hr Python + 1hr trading · Saturday: build · Sunday: review & plan</div>
+      <div class="week-nav">
+        <button class="week-nav-btn" id="prevWeekBtn">‹</button>
+        <div class="week-nav-title" id="weekTitle"></div>
+        <button class="week-nav-btn" id="nextWeekBtn">›</button>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="weekProgressFill" style="width:0%"></div></div>
+      <div class="day-grid" id="dayGrid"></div>
+      <div class="chart-card">
+        <div class="chart-title">Weekly consistency (% of scheduled tasks completed)</div>
+        <div id="lineChartWeek"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTH -->
+  <div class="tab-panel" id="panel-month">
+    <div class="card">
+      <h2>The five phases</h2>
+      <div class="section-sub">Each phase spans a range of months. Check off tasks as you complete them — the milestone tells you when you're ready to move on.</div>
+      <div id="phasesContainer"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+(async function(){
+  const STORAGE_KEY = 'synapse_roadmap_v1';
+
+  const PHASES = [
+    { id:'p1', title:'Phase 1 — Build your foundation', time:'Months 0–3', goal:'Become technically capable.',
+      tasks:['Learn Python (highest priority)','Learn Git and GitHub','Study algorithmic trading basics','Keep improving your own trading strategy','Write a document with every rule your strategy follows'],
+      milestone:'You have a trading strategy written down clearly enough that a programmer could understand it.' },
+    { id:'p2', title:'Phase 2 — Build a prototype', time:'Months 3–6', goal:'Prove the idea works.',
+      tasks:['Create your first trading bot','Backtest it on historical market data','Improve its risk management','Test it on a demo account for several months'],
+      milestone:'The robot follows your rules correctly and performs consistently in testing.' },
+    { id:'p3', title:'Phase 3 — Start your company', time:'Months 6–12', goal:'Build trust.',
+      tasks:['Register Synapse System','Build a professional website','Share your progress publicly','Grow a community (LinkedIn / TikTok / YouTube / X)','Publish educational content'],
+      milestone:'People know your company exists and follow your work.' },
+    { id:'p4', title:'Phase 4 — Launch products', time:'Year 1–2', goal:"Start with things that don't require managing other people's money.",
+      tasks:['Trading education','Journaling platform','Market analysis tools','AI trading assistant','Web development services'],
+      milestone:'Generating income while continuing to improve the trading system.' },
+    { id:'p5', title:'Phase 5 — Expand carefully', time:'Year 2–5', goal:'Once your system has been thoroughly tested.',
+      tasks:['Continue trading your own capital','Get legal & regulatory advice before involving other people\'s money or profit-sharing'],
+      milestone:'You expand only after your system is proven and you\'re compliant with the rules where you operate.' }
+  ];
+
+  const WEEKDAY_TASKS = {
+    0: ['Review what you learned this week','Plan next week'],
+    1: ['1 hour Python','1 hour trading'],
+    2: ['1 hour Python','1 hour trading'],
+    3: ['1 hour Python','1 hour trading'],
+    4: ['1 hour Python','1 hour trading'],
+    5: ['1 hour Python','1 hour trading'],
+    6: ['Build your software']
+  };
+  const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const DAY_NAMES_LONG = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  let state = { phaseChecks:{}, weeklyChecks:{} };
+  let currentWeekOffset = 0;
+
+  function showToast(msg){
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = 'toast'; t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(()=>t.remove(), 3000);
+  }
+
+  async function loadState(){
+    try{
+      const res = await window.storage.get(STORAGE_KEY, false);
+      if(res && res.value) state = JSON.parse(res.value);
+    }catch(e){ /* no saved state yet */ }
+    if(!state.phaseChecks) state.phaseChecks = {};
+    if(!state.weeklyChecks) state.weeklyChecks = {};
+  }
+
+  async function saveState(){
+    try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state), false); }
+    catch(e){ showToast('Could not save — please try again'); }
+  }
+
+  // ---------- date helpers ----------
+  function getMonday(offsetWeeks){
+    const d = new Date();
+    const day = d.getDay();
+    const diffToMonday = (day === 0 ? -6 : 1 - day);
+    d.setDate(d.getDate() + diffToMonday + offsetWeeks*7);
+    d.setHours(0,0,0,0);
+    return d;
+  }
+  function isoDate(d){ return d.toISOString().slice(0,10); }
+  function weekKey(offsetWeeks){ return isoDate(getMonday(offsetWeeks)); }
+
+  // ---------- tabs ----------
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ---------- phases (month view) ----------
+  function currentPhaseInfo(){
+    let currentPhaseNum = PHASES.length, foundCurrent = false, currentPhase = PHASES[PHASES.length-1];
+    PHASES.forEach((phase, idx) => {
+      if(!state.phaseChecks[phase.id]) state.phaseChecks[phase.id] = {};
+      const checks = state.phaseChecks[phase.id];
+      const doneCount = phase.tasks.filter((_,i)=>checks[i]).length;
+      const pct = Math.round((doneCount/phase.tasks.length)*100);
+      if(!foundCurrent && pct < 100){ currentPhaseNum = idx+1; currentPhase = phase; foundCurrent = true; }
+    });
+    return { currentPhaseNum, currentPhase };
+  }
+
+  function renderPhases(){
+    const container = document.getElementById('phasesContainer');
+    container.innerHTML = '';
+    let totalTasks = 0, totalDone = 0;
+
+    PHASES.forEach((phase) => {
+      if(!state.phaseChecks[phase.id]) state.phaseChecks[phase.id] = {};
+      const checks = state.phaseChecks[phase.id];
+      const doneCount = phase.tasks.filter((_,i)=>checks[i]).length;
+      const pct = Math.round((doneCount/phase.tasks.length)*100);
+      totalTasks += phase.tasks.length; totalDone += doneCount;
+
+      const div = document.createElement('div');
+      div.className = 'phase' + (pct===100 ? ' done' : '');
+      div.innerHTML = `
+        <div class="phase-head">
+          <div class="phase-title">${phase.title}</div>
+          <div class="phase-time">${phase.time} · ${pct}%</div>
+        </div>
+        <div class="phase-goal">${phase.goal}</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        ${phase.tasks.map((t,i)=>`
+          <label class="task-row ${checks[i]?'checked':''}">
+            <input type="checkbox" data-phase="${phase.id}" data-idx="${i}" ${checks[i]?'checked':''}>
+            <span>${t}</span>
+          </label>`).join('')}
+        <div class="milestone"><strong>Milestone</strong>${phase.milestone}</div>
+      `;
+      container.appendChild(div);
+    });
+
+    const { currentPhaseNum } = currentPhaseInfo();
+    document.getElementById('statOverall').textContent = totalTasks ? Math.round((totalDone/totalTasks)*100)+'%' : '0%';
+    document.getElementById('statPhase').textContent = currentPhaseNum;
+
+    container.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+      cb.addEventListener('change', async ()=>{
+        const phaseId = cb.dataset.phase, idx = cb.dataset.idx;
+        state.phaseChecks[phaseId][idx] = cb.checked;
+        await saveState();
+        renderPhases();
+        renderToday();
+      });
+    });
+  }
+
+  // ---------- today ----------
+  function renderToday(){
+    const now = new Date();
+    const dow = now.getDay();
+    const dIso = isoDate(new Date(now.setHours(0,0,0,0)));
+    const wk = weekKey(0);
+    if(!state.weeklyChecks[wk]) state.weeklyChecks[wk] = {};
+    if(!state.weeklyChecks[wk][dIso]) state.weeklyChecks[wk][dIso] = {};
+    const dayChecks = state.weeklyChecks[wk][dIso];
+
+    document.getElementById('todayDate').textContent = DAY_NAMES_LONG[dow] + ' · ' + new Date().toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+
+    const { currentPhase } = currentPhaseInfo();
+    document.getElementById('todayPhasePill').textContent = 'Focus: ' + currentPhase.title.replace(/^Phase \d — /,'');
+
+    const tasks = WEEKDAY_TASKS[dow];
+    const el = document.getElementById('todayTasks');
+    if(!tasks || tasks.length===0){
+      el.innerHTML = '<div class="today-empty">Nothing scheduled today.</div>';
+      document.getElementById('todayProgressFill').style.width = '0%';
+      return;
+    }
+    el.innerHTML = tasks.map((t,i)=>`
+      <label class="today-task ${dayChecks[i]?'checked':''}">
+        <input type="checkbox" data-idx="${i}" ${dayChecks[i]?'checked':''}>
+        <span>${t}</span>
+      </label>`).join('');
+
+    const doneCount = tasks.filter((_,i)=>dayChecks[i]).length;
+    const pct = Math.round((doneCount/tasks.length)*100);
+    document.getElementById('todayProgressFill').style.width = pct+'%';
+
+    el.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+      cb.addEventListener('change', async ()=>{
+        dayChecks[cb.dataset.idx] = cb.checked;
+        await saveState();
+        renderToday();
+        if(currentWeekOffset===0) renderWeek();
+        renderWeekChart();
+      });
+    });
+  }
+
+  // ---------- weekly schedule ----------
+  function renderWeek(){
+    const monday = getMonday(currentWeekOffset);
+    const wk = weekKey(currentWeekOffset);
+    if(!state.weeklyChecks[wk]) state.weeklyChecks[wk] = {};
+    const wkChecks = state.weeklyChecks[wk];
+
+    const options = { month:'short', day:'numeric' };
+    const sunday = new Date(monday); sunday.setDate(sunday.getDate()+6);
+    document.getElementById('weekTitle').textContent =
+      (currentWeekOffset===0?'This week · ':'') + monday.toLocaleDateString(undefined,options) + ' – ' + sunday.toLocaleDateString(undefined,options);
+
+    const grid = document.getElementById('dayGrid');
+    grid.innerHTML = '';
+    const todayIso = isoDate(new Date(new Date().setHours(0,0,0,0)));
+
+    let totalTasks = 0, doneTasks = 0;
+    const order = [1,2,3,4,5,6,0];
+    order.forEach(dow=>{
+      const d = new Date(monday);
+      const offsetFromMon = dow===0 ? 6 : dow-1;
+      d.setDate(d.getDate()+offsetFromMon);
+      const dIso = isoDate(d);
+      const tasks = WEEKDAY_TASKS[dow];
+      if(!wkChecks[dIso]) wkChecks[dIso] = {};
+      const dayChecks = wkChecks[dIso];
+
+      const card = document.createElement('div');
+      card.className = 'day-card' + (dIso===todayIso ? ' today' : '');
+      let taskHtml = tasks.map((t,i)=>{
+        totalTasks++;
+        if(dayChecks[i]) doneTasks++;
+        return `<label class="day-task ${dayChecks[i]?'checked':''}">
+          <input type="checkbox" data-date="${dIso}" data-idx="${i}" ${dayChecks[i]?'checked':''}>
+          <span>${t}</span>
+        </label>`;
+      }).join('');
+      card.innerHTML = `<div class="day-name">${DAY_NAMES[dow]} ${d.getDate()}</div>${taskHtml}`;
+      grid.appendChild(card);
+    });
+
+    const pct = totalTasks ? Math.round((doneTasks/totalTasks)*100) : 0;
+    document.getElementById('weekProgressFill').style.width = pct+'%';
+    if(currentWeekOffset===0) document.getElementById('statWeek').textContent = pct+'%';
+
+    grid.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+      cb.addEventListener('change', async ()=>{
+        const dIso = cb.dataset.date, idx = cb.dataset.idx;
+        wkChecks[dIso][idx] = cb.checked;
+        await saveState();
+        renderWeek();
+        renderWeekChart();
+        renderToday();
+      });
+    });
+
+    computeStreak();
+  }
+
+  function weekCompletionPct(wk){
+    const wkChecks = state.weeklyChecks[wk];
+    if(!wkChecks) return null;
+    let total=0, done=0;
+    Object.keys(wkChecks).forEach(dIso=>{
+      const d = new Date(dIso+'T00:00:00');
+      const dow = d.getDay();
+      const tasks = WEEKDAY_TASKS[dow] || [];
+      tasks.forEach((_,i)=>{ total++; if(wkChecks[dIso][i]) done++; });
+    });
+    return total ? Math.round((done/total)*100) : 0;
+  }
+
+  function computeStreak(){
+    let streak = 0, offset = 0;
+    while(true){
+      const wk = weekKey(offset);
+      const pct = weekCompletionPct(wk);
+      if(pct !== null && pct >= 80){ streak++; offset--; }
+      else break;
+      if(offset < -104) break;
+    }
+    document.getElementById('statStreak').textContent = streak;
+  }
+
+  document.getElementById('prevWeekBtn').addEventListener('click', ()=>{ currentWeekOffset--; renderWeek(); });
+  document.getElementById('nextWeekBtn').addEventListener('click', ()=>{ currentWeekOffset++; renderWeek(); });
+
+  // ---------- chart ----------
+  function buildLineSVG(values, labels){
+    const w=600,h=200,padL=34,padR=14,padT=14,padB=26;
+    const innerW=w-padL-padR, innerH=h-padT-padB;
+    const max=100, min=0, range=100;
+    const stepX = values.length>1 ? innerW/(values.length-1) : 0;
+    const pts = values.map((v,i)=>{
+      const x = padL+stepX*i;
+      const y = padT+innerH-((v-min)/range)*innerH;
+      return [x,y];
+    });
+    const path = pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    const baseY = padT+innerH;
+    const areaPath = path + ` L${pts[pts.length-1][0].toFixed(1)},${baseY} L${pts[0][0].toFixed(1)},${baseY} Z`;
+    let gridLines='';
+    for(let i=0;i<=4;i++){
+      const y = padT+(innerH/4)*i;
+      gridLines += `<line class="line-grid" x1="${padL}" y1="${y.toFixed(1)}" x2="${w-padR}" y2="${y.toFixed(1)}"/>`;
+    }
+    const dots = pts.map((p,i)=>`<circle class="line-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5"><title>${labels[i]}: ${values[i]}%</title></circle>`).join('');
+    const labelEvery = Math.max(1, Math.ceil(values.length/8));
+    const xLabels = pts.map((p,i)=> i%labelEvery===0 ? `<text class="line-axis-label" x="${p[0].toFixed(1)}" y="${h-6}" text-anchor="middle">${labels[i].slice(5)}</text>` : '').join('');
+    return `<svg class="line-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <defs><linearGradient id="areaGrad2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#34d399" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+      </linearGradient></defs>
+      ${gridLines}<path class="line-fill" d="${areaPath}"/><path class="line-path" d="${path}"/>${dots}${xLabels}
+    </svg>`;
+  }
+
+  function renderWeekChart(){
+    const el = document.getElementById('lineChartWeek');
+    const weeks = Object.keys(state.weeklyChecks).sort();
+    if(weeks.length === 0){
+      el.innerHTML = '<div class="empty-chart">Check off tasks to see this chart fill in</div>';
+      return;
+    }
+    const values = weeks.map(wk => weekCompletionPct(wk) || 0);
+    el.innerHTML = buildLineSVG(values, weeks);
+  }
+
+  await loadState();
+  renderPhases();
+  renderToday();
+  renderWeek();
+  renderWeekChart();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synapse System — Founder OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1120; --surface:#131b30; --surface-2:#1a2440; --surface-3:#101828;
+  --border:#28345a; --border-soft:#1f2a4a; --text:#e8ecf8; --text-muted:#8f9bc2; --text-faint:#5f6b90;
+  --cyan:#35d0ea; --indigo:#7c7ff0; --gold:#ffc247; --green:#34d399; --green-2:#10b981; --danger:#f87171;
+  --font-display:'Space Grotesk','Segoe UI',sans-serif; --font-body:'Inter','Segoe UI',sans-serif; --font-mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:radial-gradient(ellipse 900px 500px at 15% -10%, rgba(124,127,240,0.16), transparent 60%),radial-gradient(ellipse 700px 500px at 100% 0%, rgba(53,208,234,0.10), transparent 55%),var(--bg);color:var(--text);font-family:var(--font-body);padding:1.5rem 1rem 4rem;min-height:100vh;}
+.container{max-width:1100px;margin:0 auto;}
+header{text-align:center;margin-bottom:1.2rem;}
+.eyebrow{font-family:var(--font-mono);font-size:.68rem;letter-spacing:2.5px;color:var(--text-faint);text-transform:uppercase;}
+h1{font-family:var(--font-display);font-size:1.9rem;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--indigo));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tab-scroll{overflow-x:auto;margin-bottom:1.2rem;-webkit-overflow-scrolling:touch;}
+.tab-nav{display:flex;gap:.4rem;background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;padding:.35rem;width:max-content;min-width:100%;}
+.tab-btn{white-space:nowrap;background:none;border:none;color:var(--text-faint);font-family:var(--font-display);font-weight:600;font-size:.8rem;padding:.55rem .8rem;border-radius:9px;cursor:pointer;}
+.tab-btn.active{background:linear-gradient(90deg,var(--indigo),var(--cyan));color:#0b1120;}
+.tab-panel{display:none;} .tab-panel.active{display:block;}
+.card{background:var(--surface);padding:1.3rem;border-radius:14px;border:1px solid var(--border-soft);margin-bottom:1.2rem;}
+h2{font-family:var(--font-display);font-size:1.02rem;font-weight:600;margin-bottom:.3rem;}
+.sub{color:var(--text-faint);font-size:.78rem;margin-bottom:.9rem;line-height:1.4;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;} .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;} .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr;} .grid4{grid-template-columns:1fr 1fr;}}
+label{display:block;font-family:var(--font-mono);font-size:.62rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:1px;margin-bottom:.3rem;}
+input,select,textarea{width:100%;background:var(--surface-3);border:1px solid var(--border-soft);border-radius:8px;color:var(--text);padding:.5rem .65rem;font-family:var(--font-body);font-size:.87rem;}
+input[type=range]{padding:0;accent-color:var(--cyan);}
+.btn{background:linear-gradient(90deg,var(--indigo),var(--cyan));border:none;color:#0b1120;font-weight:700;padding:.6rem 1.1rem;border-radius:9px;cursor:pointer;font-family:var(--font-display);font-size:.85rem;}
+.btn-ghost{background:var(--surface-3);border:1px solid var(--border);color:var(--text);font-weight:600;padding:.55rem 1rem;border-radius:9px;cursor:pointer;font-size:.82rem;}
+.hud-card{background:linear-gradient(145deg,var(--surface-2),var(--surface));border:1px solid var(--border);border-radius:16px;padding:1rem 1.2rem;margin-bottom:1.2rem;display:grid;grid-template-columns:repeat(6,1fr);gap:.8rem;}
+@media (max-width:760px){.hud-card{grid-template-columns:repeat(3,1fr);}}
+.hud-item{text-align:center;} .hud-num{font-family:var(--font-display);font-weight:700;font-size:1.15rem;color:var(--cyan);} .hud-label{font-family:var(--font-mono);font-size:.56rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:.5px;margin-top:.15rem;}
+.progress-track{background:var(--surface-3);border:1px solid var(--border-soft);border-radius:20px;height:9px;overflow:hidden;margin:.4rem 0 .8rem;}
+.progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--indigo),var(--cyan));transition:width .4s ease;}
+.progress-fill.green{background:linear-gradient(90deg,var(--green-2),var(--green));}
+.goal-row{margin-bottom:.9rem;}
+.goal-row-head{display:flex;justify-content:space-between;font-size:.82rem;color:var(--text-muted);margin-bottom:.25rem;}
+.goal-row-head .val{font-family:var(--font-mono);color:var(--gold);}
+.tile{background:var(--surface-3);border:1px solid var(--border-soft);border-radius:10px;padding:.8rem;margin-bottom:.6rem;}
+.tile-title{font-weight:600;font-size:.88rem;margin-bottom:.3rem;}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:.6rem;padding:.15rem .5rem;border-radius:20px;margin-right:.3rem;margin-bottom:.3rem;}
+.tag.pri-high{background:rgba(248,113,113,.12);color:var(--danger);border:1px solid rgba(248,113,113,.3);}
+.tag.pri-med{background:rgba(255,194,71,.1);color:var(--gold);border:1px solid rgba(255,194,71,.3);}
+.tag.pri-low{background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.3);}
+.tag.diff{background:rgba(124,127,240,.12);color:var(--indigo);border:1px solid rgba(124,127,240,.3);}
+details{margin-bottom:.8rem;} summary{cursor:pointer;font-family:var(--font-display);font-weight:600;font-size:.92rem;padding:.4rem 0;list-style:none;}
+summary::-webkit-details-marker{display:none;} summary:before{content:'▸ ';color:var(--cyan);} details[open] summary:before{content:'▾ ';}
+.phase-meta{font-size:.78rem;color:var(--text-muted);margin:.4rem 0;line-height:1.5;} .phase-meta strong{color:var(--text);}
+.task-row{display:flex;gap:.5rem;align-items:flex-start;font-size:.82rem;color:var(--text-muted);padding:.25rem 0;}
+.task-row input{width:15px;height:15px;margin-top:2px;accent-color:var(--cyan);flex-shrink:0;}
+.task-row.checked span{color:var(--text-faint);text-decoration:line-through;}
+.small-list{font-size:.78rem;color:var(--text-muted);padding-left:1.1rem;line-height:1.6;}
+.chart-title{font-family:var(--font-mono);font-size:.65rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:1px;margin-bottom:.5rem;}
+.line-svg{width:100%;height:180px;display:block;}
+.line-grid{stroke:var(--border-soft);stroke-width:1;} .line-path{fill:none;stroke:var(--cyan);stroke-width:2.5;} .line-dot{fill:var(--cyan);}
+.empty-chart{display:flex;align-items:center;justify-content:center;height:160px;color:var(--text-faint);font-size:.82rem;text-align:center;}
+.item-list{list-style:none;} .item-list li{display:flex;justify-content:space-between;gap:.5rem;background:var(--surface-3);border:1px solid var(--border-soft);border-radius:8px;padding:.5rem .7rem;margin-bottom:.4rem;font-size:.82rem;color:var(--text-muted);}
+.del-x{background:none;border:none;color:var(--text-faint);cursor:pointer;font-size:.9rem;} .del-x:hover{color:var(--danger);}
+.habit-grid{display:grid;grid-template-columns:120px repeat(31,1fr);gap:2px;overflow-x:auto;font-size:.65rem;}
+.habit-cell{width:18px;height:18px;border-radius:3px;background:var(--surface-3);border:1px solid var(--border-soft);cursor:pointer;}
+.habit-cell.on{background:var(--green-2);border-color:var(--green);}
+.habit-name{font-size:.72rem;color:var(--text-muted);padding-right:.5rem;white-space:nowrap;}
+.skill-row{margin-bottom:.7rem;} .skill-head{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.25rem;color:var(--text-muted);}
+.toast-container{position:fixed;top:1rem;right:1rem;z-index:100;display:flex;flex-direction:column;gap:.5rem;}
+.toast{background:var(--surface-2);border:1px solid var(--indigo);border-radius:10px;padding:.65rem .9rem;font-size:.8rem;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.mentor-q{margin-bottom:.8rem;} .mentor-q label{margin-bottom:.35rem;}
+.ai-response{background:var(--surface-2);border-left:3px solid var(--cyan);border-radius:8px;padding:.9rem 1rem;margin-top:1rem;font-size:.85rem;line-height:1.6;color:var(--text-muted);white-space:pre-wrap;}
+.history-item{border-top:1px solid var(--border-soft);padding-top:.7rem;margin-top:.7rem;}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--cyan);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:.4rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;}
+.nav-btn{background:var(--surface-3);border:1px solid var(--border);color:var(--text);width:30px;height:30px;border-radius:8px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="eyebrow">Synapse System</div>
+    <h1>Founder Operating System</h1>
+  </header>
+
+  <div class="hud-card" id="globalHud"></div>
+
+  <div class="tab-scroll"><div class="tab-nav" id="tabNav"></div></div>
+
+  <div id="panels"></div>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+window.addEventListener('error', function(e){
+  try{
+    const banner=document.createElement('div');
+    banner.style.cssText='background:#3a1414;border:1px solid #f87171;color:#fecaca;padding:.8rem 1rem;border-radius:10px;margin:1rem;font-family:monospace;font-size:.75rem;white-space:pre-wrap;';
+    banner.textContent='[runtime error] '+e.message+' (line '+e.lineno+')';
+    document.body.prepend(banner);
+  }catch(_){}
+});
+(async function(){
+const STORAGE_KEY='synapse_founder_os_v2';
+function todayISO(){return new Date().toISOString().slice(0,10);}
+function showToast(msg){const c=document.getElementById('toastContainer');const t=document.createElement('div');t.className='toast';t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),3000);}
+
+/* ---------------- DATA DEFINITIONS ---------------- */
+const VISION = {
+  mission:"Help people achieve financial independence through technology and education — by building AI-powered trading systems, automation software, and education platforms that are transparent, tested, and genuinely useful.",
+  vision:"A global technology company where AI-driven tools and financial education put real wealth-building capability into the hands of everyday people, not just institutions.",
+  values:["Radical honesty about risk — never oversell what a system can do","Build in public — share real results, including losses","Compounding discipline beats hype — consistency over shortcuts","User safety before growth metrics","Ship, measure, improve — small validated steps over big leaps"],
+  why:"Most retail traders lose money because they lack systems, discipline, and honest education — not because markets are unbeatable. Synapse System exists to close that gap with tools that are tested before they're sold."
+};
+const GOAL_TRACKERS=[
+  {key:'revenue',label:'Revenue Goal ($/yr)',goal:250000},
+  {key:'networth',label:'Net Worth Goal ($)',goal:500000},
+  {key:'tradingCapital',label:'Trading Capital Goal ($)',goal:100000},
+  {key:'customers',label:'Customers',goal:1000},
+  {key:'teamSize',label:'Team Size',goal:10},
+  {key:'products',label:'Products Live',goal:5},
+  {key:'countries',label:'Countries Served',goal:10}
+];
+const TIME_GOALS=[
+  {key:'y1',label:'1-Year Goal',placeholder:'e.g. Working trading bot in demo, 500 followers, first paying student.'},
+  {key:'y3',label:'3-Year Goal',placeholder:'e.g. Synapse System registered, 3 live products, small consistent trading profit.'},
+  {key:'y5',label:'5-Year Goal',placeholder:'e.g. 100+ paying customers, first hire, profitable trading desk.'},
+  {key:'y10',label:'10-Year Goal',placeholder:'e.g. Global team, multiple product lines, recognized brand in trading education/AI.'}
+];
+
+const FOUNDER_METRICS=[
+  {key:'python',label:'Python (hrs)',w:10},{key:'trading',label:'Trading (hrs)',w:8},{key:'coding',label:'Coding (hrs)',w:8},
+  {key:'reading',label:'Reading (hrs)',w:5},{key:'exercise',label:'Exercise (min)',w:10/30},{key:'meditation',label:'Meditation (min)',w:5/10},
+  {key:'sleep',label:'Sleep (hrs)',w:2},{key:'networking',label:'Networking (min)',w:5/30},{key:'content',label:'Content Creation (min)',w:5/30}
+];
+
+const DAILY_OS=[
+  {time:'6:30–7:00',title:'Morning routine',cat:'Morning',est:30,pri:'low',reason:'Starts the day with clarity, not a phone screen.',outcome:'Alert and focused before deep work.'},
+  {time:'7:00–8:00',title:'Learning block (Python / trading theory)',cat:'Learning',est:60,pri:'high',reason:'Highest-leverage skill, best done when mind is fresh.',outcome:'One concrete concept learned and practiced.'},
+  {time:'8:00–9:30',title:'Coding — bot / tools / website',cat:'Coding',est:90,pri:'high',reason:'Builds the actual product, not just knowledge.',outcome:'One shippable increment of code.'},
+  {time:'12:30–13:30',title:'Trading — journal, review trades, strategy work',cat:'Trading',est:60,pri:'high',reason:'Strategy only improves with deliberate review.',outcome:'Updated trading journal + one rule refined or confirmed.'},
+  {time:'17:00–18:00',title:'Business building — content, outreach, admin',cat:'Business Building',est:60,pri:'med',reason:'Company doesn\'t grow itself; visibility compounds.',outcome:'One public post or one outreach conversation.'},
+  {time:'18:00–19:00',title:'Exercise',cat:'Exercise',est:60,pri:'med',reason:'Protects the energy and health the whole plan depends on.',outcome:'Physically and mentally recharged.'},
+  {time:'21:00–21:20',title:'Evening review — what worked, what didn\'t, tomorrow\'s priority',cat:'Evening Review',est:20,pri:'high',reason:'Small daily reflection compounds into good judgment.',outcome:'One written lesson + tomorrow\'s #1 priority set.'}
+];
+
+const SKILL_TREE={
+  Programming:['Python','JavaScript','HTML','CSS','React','Node.js','SQL','Git','GitHub','APIs'],
+  AI:['AI Fundamentals','Machine Learning','Data Science'],
+  Trading:['Trading Strategy Design','Risk Management'],
+  Business:['Sales','Marketing','Leadership','Finance','Communication','Public Speaking','Negotiation']
+};
+
+const COMPANY_PHASES=[
+ {t:'Phase 1 — Learning',time:'Months 0–3',budget:'$0–200 (courses, books)',skills:'Python basics, Git',
+  obj:['Become able to read and write real trading/software code','Understand algorithmic trading fundamentals'],
+  tasks:['Complete a Python fundamentals course','Learn Git/GitHub workflow','Read 2 books on algorithmic trading','Write your strategy rules as a formal document'],
+  mistakes:['Jumping to building a bot before understanding the language','Skipping risk management theory because it feels less exciting than strategy'],
+  exit:'You can read intermediate Python code and explain your strategy rules to a programmer without hand-waving.',
+  deps:'None — this is the starting phase.'},
+ {t:'Phase 2 — Prototype',time:'Months 3–6',budget:'$0–100 (data, hosting)',skills:'Python, pandas, basic statistics',
+  obj:['Turn your strategy rules into working code','Prove the logic executes correctly on historical data'],
+  tasks:['Build a script that implements your entry/exit rules','Pull historical price data','Run first backtest, even if crude'],
+  mistakes:['Over-optimizing on a single dataset (curve-fitting)','Ignoring transaction costs and slippage in the prototype'],
+  exit:'The prototype runs end-to-end on historical data without crashing or obvious logic errors.',
+  deps:'Phase 1 complete.'},
+ {t:'Phase 3 — MVP',time:'Months 6–9',budget:'$100–500',skills:'Backtesting frameworks, risk management',
+  obj:['Add real risk management (position sizing, stop-loss, max drawdown limits)','Make the system configurable, not hardcoded'],
+  tasks:['Add position sizing logic','Add stop-loss / take-profit handling','Backtest across multiple time periods and market conditions'],
+  mistakes:['Testing only in trending bull markets','No max-drawdown circuit breaker'],
+  exit:'System survives backtests across at least 3 different market regimes without blowing past your max acceptable drawdown.',
+  deps:'Phase 2 complete.'},
+ {t:'Phase 4 — Beta Testing',time:'Months 9–12',budget:'$0–200 (demo broker fees, if any)',skills:'Forward testing, debugging live data feeds',
+  obj:['Test the system on live (but simulated) market data','Find the gap between backtest results and real conditions'],
+  tasks:['Connect to a demo trading account','Run system live for at least 8–12 weeks','Log every discrepancy between expected and actual behavior'],
+  mistakes:['Declaring success after 1–2 good weeks','Not logging losing trades as carefully as winning ones'],
+  exit:'Demo performance is consistent with backtest expectations within a reasonable margin, across at least 2 months.',
+  deps:'Phase 3 complete.'},
+ {t:'Phase 5 — First Customer',time:'Months 12–15',budget:'$200–1,000 (basic website, legal basics)',skills:'Sales, communication, basic legal/compliance awareness',
+  obj:['Turn your knowledge/tools into something one real person will pay for (education, not managed money)','Establish an honest value proposition'],
+  tasks:['Build a simple offer (course, tool access, or 1:1 mentoring)','Build a landing page','Get your first paying customer, however small'],
+  mistakes:['Offering to manage other people\'s money before you\'re legally set up to','Underpricing out of fear of rejection'],
+  exit:'One real customer has paid for something and gotten real value from it.',
+  deps:'Phase 4 complete; do NOT offer profit-sharing or manage external capital yet.'},
+ {t:'Phase 6 — 10 Customers',time:'Months 15–20',budget:'$1,000–3,000 (marketing, tools)',skills:'Marketing, content creation, customer support',
+  obj:['Prove the offer works repeatably, not just once','Build a lightweight marketing engine'],
+  tasks:['Publish content consistently (2–3x/week)','Collect testimonials from early customers','Refine the offer based on feedback'],
+  mistakes:['Changing the offer every week instead of iterating patiently','Ignoring customer feedback that contradicts your assumptions'],
+  exit:'10 paying customers, at least half of whom would recommend you.',
+  deps:'Phase 5 complete.'},
+ {t:'Phase 7 — 100 Customers',time:'Year 2',budget:'$5,000–15,000 (ads, tooling, possibly first contractor)',skills:'Growth marketing, basic ops, delegation',
+  obj:['Scale distribution beyond your personal network','Start systemizing what you do manually'],
+  tasks:['Test 1–2 paid or partnership acquisition channels','Document your processes (SOPs) so they aren\'t all in your head','Consider your first contractor (editing, support, etc.)'],
+  mistakes:['Scaling ad spend before the offer/retention is proven','Founder becoming the bottleneck for every customer interaction'],
+  exit:'100 customers, positive unit economics (revenue per customer > cost to acquire + serve).',
+  deps:'Phase 6 complete.'},
+ {t:'Phase 8 — 1,000 Customers',time:'Year 2–3',budget:'$20,000–75,000',skills:'Systems thinking, basic finance, team coordination',
+  obj:['Build real infrastructure: support, billing, onboarding at scale','Diversify product line (education + tools + possibly managed signals)'],
+  tasks:['Automate onboarding and support where possible','Introduce a second product line','Track cohort retention, not just gross signups'],
+  mistakes:['Adding products faster than you can support them','Neglecting churn while chasing new signups'],
+  exit:'1,000 customers with healthy retention and a repeatable acquisition channel.',
+  deps:'Phase 7 complete.'},
+ {t:'Phase 9 — Hire Employees',time:'Year 3',budget:'$75,000–200,000/yr (salaries)',skills:'Leadership, hiring, delegation, basic HR/legal',
+  obj:['Stop being a solo founder doing everything','Build a small, trusted core team'],
+  tasks:['Hire for your biggest bottleneck first (support, dev, or marketing)','Set up basic contracts, payroll, and legal structure for employees','Define roles and decision rights clearly'],
+  mistakes:['Hiring generalists when you need a specialist for the bottleneck','Failing to document what you know before handing it off'],
+  exit:'At least 1–2 employees or reliable long-term contractors running parts of the business without you.',
+  deps:'Phase 8 complete; company revenue supports payroll sustainably.'},
+ {t:'Phase 10 — Office',time:'Year 3–4',budget:'$30,000–100,000/yr (lease, equipment) — only if it earns its keep',
+  skills:'Operations, facilities/basic real estate literacy',
+  obj:['Decide deliberately whether a physical space actually helps (many software companies never need one)','If yes, create a space that improves focus and culture'],
+  tasks:['Evaluate remote-first vs. office-first honestly against your team\'s needs','If proceeding: negotiate a short flexible lease first','Set up minimal necessary equipment before scaling the space'],
+  mistakes:['Getting an office for prestige rather than a clear operational need','Signing a long lease before team size/stability justifies it'],
+  exit:'Either a working space that measurably improves collaboration, or a deliberate, documented decision to stay remote.',
+  deps:'Phase 9 complete; team size and cash flow justify the cost.'},
+ {t:'Phase 11 — Investment',time:'Year 4–5',budget:'Variable — this phase is about raising capital, not spending it',
+  skills:'Fundraising, financial modeling, negotiation, legal (cap table, term sheets)',
+  obj:['Decide if outside capital is even necessary (many trading/education companies bootstrap successfully)','If pursuing it: raise on your terms, not out of desperation'],
+  tasks:['Build a real financial model and pitch deck','Talk to multiple investors, not just the first one who says yes','Get a lawyer to review any term sheet before signing'],
+  mistakes:['Raising money to fix a broken business model instead of an already-working one','Giving up excessive equity/control in an early round'],
+  exit:'Either funded on favorable terms with aligned investors, or a clear, confident decision to stay bootstrapped.',
+  deps:'Phase 10 complete; you have a defensible growth story to pitch.'},
+ {t:'Phase 12 — Global Expansion',time:'Year 5–10',budget:'Scales with revenue',
+  skills:'International compliance, localization, cross-border operations, executive leadership',
+  obj:['Adapt products/education for new regulatory environments and languages','Build a leadership layer so the company doesn\'t depend entirely on you'],
+  tasks:['Research compliance requirements in each new market before entering','Localize content and support for target regions','Build a leadership team capable of running regions independently'],
+  mistakes:['Expanding into a country\'s market without understanding its financial regulations','Assuming what worked in one market transfers directly to another'],
+  exit:'Sustainable revenue and compliant operations in multiple countries, with a leadership team that can run without daily founder involvement.',
+  deps:'Phase 11 complete; proven, profitable, compliant core business.'}
+];
+
+const BOT_STAGES=[
+ {t:'Trading Strategy',resources:['"Trading Systems and Methods" – Kaufman','Your own written rule-set from Phase 1'],hrs:40,success:'Every rule (entry, exit, position size) is written down with no ambiguity.',mistakes:['Vague rules like "when it looks strong" instead of measurable conditions'],checklist:['Define entry conditions','Define exit conditions','Define position sizing rule','Define max risk per trade']},
+ {t:'Market Research',resources:['Historical data providers (e.g. exchange APIs, Yahoo Finance, Polygon.io)','Study the specific market/instrument you\'ll trade'],hrs:20,success:'You understand the volatility, liquidity, and typical behavior of your target market.',mistakes:['Applying a strategy tested on one asset class to a totally different one untested'],checklist:['Identify target market/instrument','Study its volatility profile','Study trading hours & liquidity patterns']},
+ {t:'Risk Management',resources:['"The Mathematics of Money Management" – Ralph Vince'],hrs:25,success:'Max drawdown, per-trade risk %, and circuit-breakers are explicitly defined.',mistakes:['Risking a fixed dollar amount instead of a % of capital that adjusts as capital changes'],checklist:['Set max % risk per trade','Set max daily/weekly loss limit','Set max portfolio drawdown circuit-breaker']},
+ {t:'Algorithm Design',resources:['Pseudocode your logic before writing real code'],hrs:30,success:'A flowchart or pseudocode exists that a programmer could implement without asking you follow-up questions.',mistakes:['Designing logic that\'s impossible to test deterministically'],checklist:['Draw the decision flow','Define all edge cases (no data, gaps, holidays)','Review logic for contradictions']},
+ {t:'Python Development',resources:['pandas, numpy, backtrader or vectorbt libraries'],hrs:80,success:'Code runs without errors and matches your pseudocode exactly.',mistakes:['Hardcoding values that should be configurable parameters'],checklist:['Set up project structure','Implement core strategy logic','Write unit tests for key functions']},
+ {t:'Backtesting',resources:['backtrader / vectorbt / zipline documentation'],hrs:40,success:'Backtest runs across multiple years and market regimes with realistic costs included.',mistakes:['Ignoring slippage and commissions','Using look-ahead bias (accessing future data accidentally)'],checklist:['Backtest across bull, bear, and sideways periods','Include realistic slippage/commission','Check for look-ahead bias']},
+ {t:'Optimization',resources:['Walk-forward optimization tutorials'],hrs:30,success:'Parameters are chosen via walk-forward testing, not by fitting to one historical period.',mistakes:['Over-fitting parameters to maximize historical returns (curve-fitting)'],checklist:['Run walk-forward optimization','Test parameter sensitivity','Confirm out-of-sample performance holds up']},
+ {t:'Forward Testing',resources:['Paper trading platforms (e.g. broker sandbox/demo APIs)'],hrs:'80–150 (spread over 2–3 months)',success:'Forward test results track reasonably close to backtest expectations.',mistakes:['Stopping the test early after a lucky short streak'],checklist:['Run system on live data without real money','Log every trade and compare to backtest expectation','Run for a minimum of 8–12 weeks']},
+ {t:'Demo Trading',resources:['Broker demo account'],hrs:'80–150 (spread over 2–3 months)',success:'System executes correctly with real-time data feeds and order logic, matching forward test.',mistakes:['Confusing demo-account fills (often unrealistically good) with real execution quality'],checklist:['Connect to broker demo API','Confirm order execution logic works correctly','Track slippage vs. expectations']},
+ {t:'Live Trading',resources:['Start with the smallest possible real position size'],hrs:'Ongoing',success:'System performs within expected risk parameters using real (small) capital.',mistakes:['Going from demo straight to large position sizes','Turning off the system\'s risk limits under pressure to "let it run"'],checklist:['Start with minimum viable capital','Verify real execution matches demo/backtest','Confirm all risk circuit-breakers are live']},
+ {t:'Monitoring',resources:['Logging/alerting tools (e.g. simple email/SMS alerts on anomalies)'],hrs:'5 hrs/week ongoing',success:'You know within minutes if the system behaves unexpectedly.',mistakes:['No alerting — discovering a problem days later'],checklist:['Set up trade logging','Set up anomaly alerts','Weekly performance review routine']},
+ {t:'Scaling & Maintenance',resources:['Your own accumulated trading journal and performance data'],hrs:'Ongoing',success:'Capital is increased gradually only as consistency is proven at each size.',mistakes:['Scaling capital right after a hot streak instead of a long consistent track record'],checklist:['Define clear rules for when to increase capital','Schedule regular strategy re-validation','Maintain a change log for every strategy tweak']}
+];
+
+const LEARNING_CATS=['Books','Courses','YouTube Videos','Research Papers','Certifications','Projects','Notes','Flashcards','Trading Journal','Reflection Journal'];
+const HABITS=['Python','Coding','Trading','Reading','Exercise','Sleep','Meditation','Building','Networking','Journaling','Content Creation'];
+const KPIS=[
+ {key:'hoursCoded',label:'Hours Coded'},{key:'commits',label:'GitHub Commits'},{key:'projects',label:'Projects Completed'},
+ {key:'backtests',label:'Backtests Run'},{key:'winRate',label:'Win Rate (%)'},{key:'riskReward',label:'Avg Risk:Reward'},
+ {key:'tradingPerf',label:'Trading Performance (% return)'},{key:'customers',label:'Customers'},{key:'visitors',label:'Website Visitors'},
+ {key:'followers',label:'Followers'},{key:'leads',label:'Leads'},{key:'revenue',label:'Revenue ($)'},{key:'profit',label:'Profit ($)'},{key:'conversion',label:'Conversion Rate (%)'}
+];
+const MENTOR_QUESTIONS=[
+ 'What did you accomplish this week?','What slowed you down?','What did you learn?','What are your priorities next week?',
+ 'What should you stop doing?','What should you automate?','What should you delegate?','What is your biggest risk right now?'
+];
+
+/* ---------------- STATE ---------------- */
+let state={visionGoals:{},goalTrackers:{},founderLogs:{},decisionJournal:[],dailyOSChecks:{},skills:{},
+  companyChecks:{},botChecks:{},financialSnapshots:[],learning:{},habitChecks:{},kpiSnapshots:[],mentorHistory:[]};
+
+async function loadState(){
+  try{const res=await window.storage.get(STORAGE_KEY,false); if(res&&res.value) state=Object.assign(state,JSON.parse(res.value));}catch(e){}
+  LEARNING_CATS.forEach(c=>{if(!state.learning[c])state.learning[c]=[];});
+  ['financialSnapshots','kpiSnapshots','mentorHistory','decisionJournal'].forEach(k=>{ if(!Array.isArray(state[k])) state[k]=[]; });
+}
+async function saveState(){ try{await window.storage.set(STORAGE_KEY,JSON.stringify(state),false);}catch(e){showToast('Save failed — try again');} }
+
+/* ---------------- TABS ---------------- */
+const TABS=[
+ {id:'vision',label:'Vision'},{id:'founder',label:'Founder'},{id:'dailyos',label:'Daily OS'},{id:'skills',label:'Skill Tree'},
+ {id:'roadmap',label:'Company Roadmap'},{id:'bot',label:'Trading Bot'},{id:'financial',label:'Financial'},
+ {id:'learning',label:'Learning Centre'},{id:'habits',label:'Habits'},{id:'kpi',label:'KPIs'},{id:'mentor',label:'AI Mentor'}
+];
+const tabNav=document.getElementById('tabNav');
+const panels=document.getElementById('panels');
+TABS.forEach((tab,i)=>{
+  const btn=document.createElement('button'); btn.className='tab-btn'+(i===0?' active':''); btn.textContent=tab.label; btn.dataset.tab=tab.id;
+  btn.addEventListener('click',()=>{document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));btn.classList.add('active');document.getElementById('panel-'+tab.id).classList.add('active');});
+  tabNav.appendChild(btn);
+  const panel=document.createElement('div'); panel.className='tab-panel'+(i===0?' active':''); panel.id='panel-'+tab.id;
+  panels.appendChild(panel);
+});
+
+/* ---------------- SVG LINE CHART HELPER ---------------- */
+function catmullRomPath(pts){
+  if(pts.length<3){
+    return pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  }
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)} `;
+  for(let i=0;i<pts.length-1;i++){
+    const p0 = pts[i===0?i:i-1];
+    const p1 = pts[i];
+    const p2 = pts[i+1];
+    const p3 = pts[i+2<pts.length?i+2:i+1];
+    const cp1x = p1[0] + (p2[0]-p0[0])/6;
+    const cp1y = p1[1] + (p2[1]-p0[1])/6;
+    const cp2x = p2[0] - (p3[0]-p1[0])/6;
+    const cp2y = p2[1] - (p3[1]-p1[1])/6;
+    d += `C${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)} `;
+  }
+  return d;
+}
+function buildLineSVG(values,labels,color,opts){
+  opts=opts||{};
+  color=color||'#35d0ea';
+  const w=560,h=170,padL=30,padR=10,padT=10,padB=22;
+  const innerW=w-padL-padR, innerH=h-padT-padB;
+  const max=Math.max(...values,1), min=Math.min(...values,0), range=(max-min)||1;
+  const stepX=values.length>1?innerW/(values.length-1):0;
+  const pts=values.map((v,i)=>[padL+stepX*i, padT+innerH-((v-min)/range)*innerH]);
+  const path = opts.smooth ? catmullRomPath(pts) : pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  let grid=''; for(let i=0;i<=3;i++){const y=padT+(innerH/3)*i; grid+=`<line class="line-grid" x1="${padL}" y1="${y.toFixed(1)}" x2="${w-padR}" y2="${y.toFixed(1)}"/>`;}
+  let fillPath='';
+  if(opts.fill && pts.length){
+    const baseY = padT+innerH;
+    fillPath = `<path d="${path} L${pts[pts.length-1][0].toFixed(1)},${baseY} L${pts[0][0].toFixed(1)},${baseY} Z" style="fill:${color};opacity:.15;stroke:none;"/>`;
+  }
+  const dots=pts.map((p,i)=>`<circle class="line-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" style="fill:${color}"><title>${labels[i]}: ${values[i]}</title></circle>`).join('');
+  const every=Math.max(1,Math.ceil(values.length/7));
+  const xlabels=pts.map((p,i)=> i%every===0?`<text x="${p[0].toFixed(1)}" y="${h-6}" text-anchor="middle" style="font-family:monospace;font-size:9px;fill:#5f6b90">${labels[i].slice(5)}</text>`:'').join('');
+  return `<svg class="line-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}${fillPath}<path class="line-path" d="${path}" style="stroke:${color}"/>${dots}${xlabels}</svg>`;
+}
+
+/* ================= VISION ================= */
+function renderVision(){
+  const el=document.getElementById('panel-vision');
+  el.innerHTML=`
+   <div class="card"><h2>Mission &amp; Vision</h2>
+    <div class="phase-meta"><strong>Mission:</strong> ${VISION.mission}</div>
+    <div class="phase-meta"><strong>Vision:</strong> ${VISION.vision}</div>
+    <div class="phase-meta"><strong>Why Synapse System exists:</strong> ${VISION.why}</div>
+    <div class="phase-meta"><strong>Core Values:</strong></div>
+    <ul class="small-list">${VISION.values.map(v=>`<li>${v}</li>`).join('')}</ul>
+   </div>
+   <div class="card"><h2>Time-Horizon Goals</h2><div class="sub">Edit these in your own words — they save automatically.</div>
+    <div id="timeGoalsWrap"></div>
+   </div>
+   <div class="card"><h2>Company Trackers</h2><div class="sub">Set your current number vs. your goal for each.</div>
+    <div id="goalTrackersWrap"></div>
+   </div>`;
+  const tgWrap=document.getElementById('timeGoalsWrap');
+  TIME_GOALS.forEach(g=>{
+    const wrap=document.createElement('div'); wrap.className='goal-row';
+    wrap.innerHTML=`<label>${g.label}</label><textarea rows="2" data-key="${g.key}" placeholder="${g.placeholder}">${state.visionGoals[g.key]||''}</textarea>`;
+    tgWrap.appendChild(wrap);
+  });
+  tgWrap.querySelectorAll('textarea').forEach(ta=>ta.addEventListener('change',async()=>{state.visionGoals[ta.dataset.key]=ta.value; await saveState(); showToast('Saved');}));
+
+  const gtWrap=document.getElementById('goalTrackersWrap');
+  GOAL_TRACKERS.forEach(g=>{
+    if(state.goalTrackers[g.key]===undefined) state.goalTrackers[g.key]=0;
+    const current=state.goalTrackers[g.key];
+    const pct=Math.min(100,Math.round((current/g.goal)*100));
+    const row=document.createElement('div'); row.className='goal-row';
+    row.innerHTML=`<div class="goal-row-head"><span>${g.label}</span><span class="val">${current} / ${g.goal}</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <input type="number" data-key="${g.key}" value="${current}" placeholder="Current value">`;
+    gtWrap.appendChild(row);
+  });
+  gtWrap.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',async()=>{state.goalTrackers[inp.dataset.key]=parseFloat(inp.value)||0; await saveState(); renderVision(); renderHUD();}));
+}
+
+/* ================= FOUNDER DASHBOARD ================= */
+function founderScoreForDay(log){
+  if(!log) return 0;
+  let score=0;
+  FOUNDER_METRICS.forEach(m=>{ score += (parseFloat(log[m.key])||0) * m.w; });
+  return Math.round(Math.min(100,score));
+}
+function allTrackedDays(){
+  const days=new Set();
+  Object.keys(state.founderLogs).forEach(d=>days.add(d));
+  Object.keys(state.habitChecks).forEach(d=>days.add(d));
+  Object.keys(state.dailyOSChecks).forEach(d=>days.add(d));
+  return Array.from(days).sort();
+}
+function hardWorkScoreForDay(iso){
+  const parts=[];
+  if(state.founderLogs[iso]) parts.push(founderScoreForDay(state.founderLogs[iso]));
+  const habitDay=state.habitChecks[iso];
+  if(habitDay){ const on=Object.values(habitDay).filter(Boolean).length; parts.push(Math.round((on/HABITS.length)*100)); }
+  const osDay=state.dailyOSChecks[iso];
+  if(osDay){ const on=Object.values(osDay).filter(Boolean).length; parts.push(Math.round((on/DAILY_OS.length)*100)); }
+  if(parts.length===0) return 0;
+  return Math.round(parts.reduce((a,b)=>a+b,0)/parts.length);
+}
+function renderFounder(){
+  const el=document.getElementById('panel-founder');
+  const today=todayISO();
+  const log=state.founderLogs[today]||{};
+  el.innerHTML=`
+   <div class="card"><h2>Log today</h2><div class="sub">${today} — track the inputs that actually move the plan forward.</div>
+    <div class="grid3" id="founderInputs"></div>
+    <button class="btn" id="saveFounderBtn">Save today's log</button>
+   </div>
+   <div class="card"><h2>Hard Work Record</h2><div class="sub">A smoothed view of your overall daily effort — combining founder hours, habits done, and daily schedule completion.</div>
+    <div id="hardWorkChart"></div>
+   </div>
+   <div class="card"><h2>Founder Score trend</h2><div class="sub">Weighted score from your daily inputs (higher = more founder-critical hours logged).</div>
+    <div id="founderChart"></div>
+   </div>
+   <div class="card"><h2>Decision Journal</h2><div class="sub">Log key decisions so you can review your judgment over time.</div>
+    <textarea id="decisionInput" rows="2" placeholder="e.g. Decided to delay live trading until 3 months of clean demo results."></textarea>
+    <div style="margin-top:.5rem;"><button class="btn-ghost" id="addDecisionBtn">Add entry</button></div>
+    <ul class="item-list" id="decisionList" style="margin-top:.7rem;"></ul>
+   </div>`;
+  const inputsWrap=document.getElementById('founderInputs');
+  FOUNDER_METRICS.forEach(m=>{
+    const d=document.createElement('div');
+    d.innerHTML=`<label>${m.label}</label><input type="number" step="0.1" data-key="${m.key}" value="${log[m.key]||''}">`;
+    inputsWrap.appendChild(d);
+  });
+  document.getElementById('saveFounderBtn').addEventListener('click',async()=>{
+    const newLog={};
+    inputsWrap.querySelectorAll('input').forEach(inp=>newLog[inp.dataset.key]=parseFloat(inp.value)||0);
+    state.founderLogs[today]=newLog;
+    await saveState(); showToast('Founder log saved'); renderFounder(); renderHUD();
+  });
+
+  const hwChartEl=document.getElementById('hardWorkChart');
+  const hwDays=allTrackedDays();
+  if(hwDays.length===0){ hwChartEl.innerHTML='<div class="chart-title">Hard work score (0–100, smoothed)</div><div class="empty-chart">Log a founder day, a habit, or a daily task to start this chart</div>'; }
+  else{
+    const hwValues=hwDays.map(d=>hardWorkScoreForDay(d));
+    hwChartEl.innerHTML='<div class="chart-title">Hard work score (0–100, smoothed)</div>'+buildLineSVG(hwValues,hwDays,'#ffc247',{smooth:true,fill:true});
+  }
+
+  const days=Object.keys(state.founderLogs).sort();
+  const chartEl=document.getElementById('founderChart');
+  if(days.length===0){ chartEl.innerHTML='<div class="chart-title">Founder score (0–100)</div><div class="empty-chart">Log today to start the chart</div>'; }
+  else{ const values=days.map(d=>founderScoreForDay(state.founderLogs[d])); chartEl.innerHTML='<div class="chart-title">Founder score (0–100)</div>'+buildLineSVG(values,days,'#7c7ff0',{smooth:true}); }
+
+  document.getElementById('addDecisionBtn').addEventListener('click',async()=>{
+    const val=document.getElementById('decisionInput').value.trim();
+    if(!val) return;
+    state.decisionJournal.unshift({date:todayISO(),text:val});
+    await saveState(); document.getElementById('decisionInput').value=''; renderFounder();
+  });
+  const list=document.getElementById('decisionList');
+  list.innerHTML = state.decisionJournal.length? state.decisionJournal.map((d,i)=>`<li><span><strong>${d.date}</strong> — ${d.text}</span><button class="del-x" data-i="${i}">✕</button></li>`).join('') : '<li style="justify-content:center;color:#5f6b90;">No entries yet</li>';
+  list.querySelectorAll('.del-x').forEach(b=>b.addEventListener('click',async()=>{state.decisionJournal.splice(parseInt(b.dataset.i),1); await saveState(); renderFounder();}));
+}
+
+/* ================= DAILY OS ================= */
+function renderDailyOS(){
+  const el=document.getElementById('panel-dailyos');
+  const today=todayISO();
+  if(!state.dailyOSChecks[today]) state.dailyOSChecks[today]={};
+  const checks=state.dailyOSChecks[today];
+  el.innerHTML=`<div class="card"><h2>Today's operating schedule</h2><div class="sub">${today} — a realistic day balancing learning, building, trading, and health.</div><div id="osList"></div></div>`;
+  const list=document.getElementById('osList');
+  list.innerHTML = DAILY_OS.map((b,i)=>`
+    <div class="tile">
+      <div class="tile-title">${b.time} — ${b.title}</div>
+      <span class="tag diff">${b.cat}</span><span class="tag pri-${b.pri==='high'?'high':b.pri==='med'?'med':'low'}">${b.pri} priority</span><span class="tag diff">${b.est} min</span>
+      <div class="phase-meta"><strong>Why:</strong> ${b.reason}</div>
+      <div class="phase-meta"><strong>Expected outcome:</strong> ${b.outcome}</div>
+      <label class="task-row ${checks[i]?'checked':''}" style="margin-top:.4rem;"><input type="checkbox" data-i="${i}" ${checks[i]?'checked':''}><span>Done today</span></label>
+    </div>`).join('');
+  list.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',async()=>{checks[cb.dataset.i]=cb.checked; await saveState(); renderHUD();}));
+}
+
+/* ================= SKILL TREE ================= */
+function renderSkills(){
+  const el=document.getElementById('panel-skills');
+  el.innerHTML='<div class="card"><h2>Skill Tree</h2><div class="sub">Self-rate 0–100 for each skill. Be honest — this drives your recommended focus areas.</div><div id="skillWrap"></div></div>';
+  const wrap=document.getElementById('skillWrap');
+  Object.keys(SKILL_TREE).forEach(cat=>{
+    const catDiv=document.createElement('div'); catDiv.style.marginBottom='1.2rem';
+    catDiv.innerHTML=`<h2 style="font-size:.92rem;color:#35d0ea;margin-bottom:.6rem;">${cat}</h2>`;
+    SKILL_TREE[cat].forEach(skill=>{
+      const skKey=cat+'::'+skill;
+      const val=state.skills[skKey]||0;
+      const row=document.createElement('div'); row.className='skill-row';
+      row.innerHTML=`<div class="skill-head"><span>${skill}</span><span>${val}%</span></div>
+        <div class="progress-track"><div class="progress-fill green" style="width:${val}%"></div></div>
+        <input type="range" min="0" max="100" value="${val}" data-key="${skKey}">`;
+      catDiv.appendChild(row);
+    });
+    wrap.appendChild(catDiv);
+  });
+  wrap.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',async()=>{
+    state.skills[r.dataset.key]=parseInt(r.value);
+    const head=r.previousElementSibling.querySelector('.skill-head span:last-child')||r.parentElement.querySelector('.skill-head span:last-child');
+    r.parentElement.querySelector('.skill-head span:last-child').textContent=r.value+'%';
+    r.parentElement.querySelector('.progress-fill').style.width=r.value+'%';
+  }));
+  wrap.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('change',async()=>{await saveState();}));
+}
+
+/* ================= COMPANY ROADMAP ================= */
+function renderRoadmap(){
+  const el=document.getElementById('panel-roadmap');
+  el.innerHTML='<div class="card"><h2>Company Roadmap — 12 Phases</h2><div class="sub">From first line of code to global expansion. Each phase must be exited before the next truly begins.</div><div id="phaseWrap"></div></div>';
+  const wrap=document.getElementById('phaseWrap');
+  COMPANY_PHASES.forEach((p,pi)=>{
+    if(!state.companyChecks[pi]) state.companyChecks[pi]={};
+    const checks=state.companyChecks[pi];
+    const done=p.tasks.filter((_,i)=>checks[i]).length;
+    const pct=Math.round((done/p.tasks.length)*100);
+    const det=document.createElement('details');
+    det.innerHTML=`<summary>${p.t} <span style="color:#5f6b90;font-family:monospace;font-size:.7rem;">(${p.time} · ${pct}%)</span></summary>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="phase-meta"><strong>Objectives:</strong> ${p.obj.join(' · ')}</div>
+      <div class="phase-meta"><strong>Budget:</strong> ${p.budget} &nbsp; <strong>Required skills:</strong> ${p.skills}</div>
+      <div class="phase-meta"><strong>Dependencies:</strong> ${p.deps}</div>
+      <div class="phase-meta"><strong>Tasks:</strong></div>
+      ${p.tasks.map((t,i)=>`<label class="task-row ${checks[i]?'checked':''}"><input type="checkbox" data-p="${pi}" data-i="${i}" ${checks[i]?'checked':''}><span>${t}</span></label>`).join('')}
+      <div class="phase-meta"><strong>Common mistakes:</strong></div>
+      <ul class="small-list">${p.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul>
+      <div class="milestone-like phase-meta" style="border-left:3px solid #ffc247;padding:.5rem .7rem;background:#1a2440;border-radius:8px;margin-top:.5rem;"><strong>Exit criteria:</strong> ${p.exit}</div>`;
+    wrap.appendChild(det);
+  });
+  wrap.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',async()=>{
+    state.companyChecks[cb.dataset.p][cb.dataset.i]=cb.checked; await saveState(); renderRoadmap(); renderHUD();
+  }));
+}
+
+/* ================= TRADING BOT ROADMAP ================= */
+function renderBot(){
+  const el=document.getElementById('panel-bot');
+  el.innerHTML='<div class="card"><h2>Trading Robot Roadmap — 12 Stages</h2><div class="sub">Strategy → live trading → scaling. Don\'t skip stages, especially forward testing.</div><div id="botWrap"></div></div>';
+  const wrap=document.getElementById('botWrap');
+  BOT_STAGES.forEach((s,si)=>{
+    if(!state.botChecks[si]) state.botChecks[si]={};
+    const checks=state.botChecks[si];
+    const done=s.checklist.filter((_,i)=>checks[i]).length;
+    const pct=Math.round((done/s.checklist.length)*100);
+    const det=document.createElement('details');
+    det.innerHTML=`<summary>${si+1}. ${s.t} <span style="color:#5f6b90;font-family:monospace;font-size:.7rem;">(~${s.hrs} hrs · ${pct}%)</span></summary>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="phase-meta"><strong>Resources:</strong> ${s.resources.join(' · ')}</div>
+      <div class="phase-meta"><strong>Success criteria:</strong> ${s.success}</div>
+      <div class="phase-meta"><strong>Checklist:</strong></div>
+      ${s.checklist.map((t,i)=>`<label class="task-row ${checks[i]?'checked':''}"><input type="checkbox" data-s="${si}" data-i="${i}" ${checks[i]?'checked':''}><span>${t}</span></label>`).join('')}
+      <div class="phase-meta"><strong>Mistakes to avoid:</strong></div>
+      <ul class="small-list">${s.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul>`;
+    wrap.appendChild(det);
+  });
+  wrap.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',async()=>{
+    state.botChecks[cb.dataset.s][cb.dataset.i]=cb.checked; await saveState(); renderBot(); renderHUD();
+  }));
+}
+
+/* ================= FINANCIAL DASHBOARD ================= */
+const FIN_FIELDS=['personalSavings','emergencyFund','businessCash','tradingCapital','monthlyRevenue','monthlyExpenses','assets','liabilities'];
+const FIN_LABELS={personalSavings:'Personal Savings',emergencyFund:'Emergency Fund',businessCash:'Business Cash',tradingCapital:'Trading Capital',monthlyRevenue:'Monthly Revenue',monthlyExpenses:'Monthly Expenses',assets:'Assets',liabilities:'Liabilities'};
+function renderFinancial(){
+  const el=document.getElementById('panel-financial');
+  const latest=state.financialSnapshots[state.financialSnapshots.length-1]||{};
+  el.innerHTML=`<div class="card"><h2>Financial Snapshot</h2><div class="sub">Save a snapshot whenever your numbers change — builds your net worth chart over time.</div>
+    <div class="grid4" id="finInputs"></div>
+    <div class="phase-meta" id="finComputed" style="margin-top:.6rem;"></div>
+    <button class="btn" id="saveFinBtn" style="margin-top:.6rem;">Save snapshot</button>
+   </div>
+   <div class="card"><h2>Net Worth Over Time</h2><div id="finChart"></div></div>`;
+  const wrap=document.getElementById('finInputs');
+  FIN_FIELDS.forEach(f=>{
+    const d=document.createElement('div');
+    d.innerHTML=`<label>${FIN_LABELS[f]}</label><input type="number" data-key="${f}" value="${latest[f]||''}">`;
+    wrap.appendChild(d);
+  });
+  function computeAndShow(){
+    const rev=parseFloat(wrap.querySelector('[data-key=monthlyRevenue]').value)||0;
+    const exp=parseFloat(wrap.querySelector('[data-key=monthlyExpenses]').value)||0;
+    const cash=parseFloat(wrap.querySelector('[data-key=businessCash]').value)||0;
+    const profit=rev-exp;
+    const runway=exp>0?(cash/exp).toFixed(1):'∞';
+    document.getElementById('finComputed').innerHTML=`<strong>Profit:</strong> $${profit.toFixed(2)}/mo &nbsp; <strong>Cash flow:</strong> ${profit>=0?'positive':'negative'} &nbsp; <strong>Runway:</strong> ${runway} months`;
+  }
+  wrap.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',computeAndShow));
+  computeAndShow();
+  document.getElementById('saveFinBtn').addEventListener('click',async()=>{
+    const snap={date:todayISO()};
+    wrap.querySelectorAll('input').forEach(inp=>snap[inp.dataset.key]=parseFloat(inp.value)||0);
+    state.financialSnapshots.push(snap);
+    await saveState(); showToast('Snapshot saved'); renderFinancial(); renderHUD();
+  });
+  const chartEl=document.getElementById('finChart');
+  if(state.financialSnapshots.length===0){ chartEl.innerHTML='<div class="empty-chart">Save your first snapshot to see this chart</div>'; }
+  else{
+    const labels=state.financialSnapshots.map(s=>s.date);
+    const values=state.financialSnapshots.map(s=>(s.assets||0)-(s.liabilities||0)+(s.personalSavings||0));
+    chartEl.innerHTML='<div class="chart-title">Net worth ($) = assets − liabilities + personal savings</div>'+buildLineSVG(values,labels,'#34d399');
+  }
+}
+
+/* ================= LEARNING CENTRE ================= */
+function renderLearning(){
+  const el=document.getElementById('panel-learning');
+  el.innerHTML='<div class="card"><h2>Learning Centre</h2><div class="sub">Log everything you consume and produce — it compounds.</div><div id="learningWrap"></div></div>';
+  const wrap=document.getElementById('learningWrap');
+  LEARNING_CATS.forEach(cat=>{
+    const box=document.createElement('div'); box.className='tile';
+    box.innerHTML=`<div class="tile-title">${cat}</div>
+      <div style="display:flex;gap:.5rem;margin-bottom:.5rem;">
+        <input type="text" placeholder="Add ${cat.toLowerCase()} entry..." data-cat="${cat}" class="learn-input">
+        <button class="btn-ghost add-learn-btn" data-cat="${cat}" style="white-space:nowrap;">Add</button>
+      </div>
+      <ul class="item-list" data-list="${cat}"></ul>`;
+    wrap.appendChild(box);
+    const list=box.querySelector('[data-list]');
+    const items=state.learning[cat]||[];
+    list.innerHTML = items.length? items.map((it,i)=>`<li><span>${it.date} — ${it.text}</span><button class="del-x" data-cat="${cat}" data-i="${i}">✕</button></li>`).join('') : '<li style="justify-content:center;color:#5f6b90;">Nothing logged yet</li>';
+  });
+  wrap.querySelectorAll('.add-learn-btn').forEach(btn=>btn.addEventListener('click',async()=>{
+    const cat=btn.dataset.cat;
+    const input=wrap.querySelector(`.learn-input[data-cat="${cat}"]`);
+    const val=input.value.trim(); if(!val) return;
+    if(!state.learning[cat]) state.learning[cat]=[];
+    state.learning[cat].unshift({date:todayISO(),text:val});
+    await saveState(); renderLearning();
+  }));
+  wrap.querySelectorAll('.del-x').forEach(b=>b.addEventListener('click',async()=>{
+    state.learning[b.dataset.cat].splice(parseInt(b.dataset.i),1); await saveState(); renderLearning();
+  }));
+}
+
+/* ================= HABIT TRACKER ================= */
+let habitMonthOffset=0;
+function renderHabits(){
+  const el=document.getElementById('panel-habits');
+  el.innerHTML=`<div class="card"><h2>Habit Tracker</h2><div class="sub">Click a cell to toggle that habit done for that day.</div>
+    <div class="month-nav"><button class="nav-btn" id="prevMonthBtn">‹</button><div id="monthTitle" style="font-family:var(--font-display);font-weight:600;"></div><button class="nav-btn" id="nextMonthBtn">›</button></div>
+    <div id="habitGridWrap" style="overflow-x:auto;"></div>
+   </div>`;
+  drawHabitGrid();
+  document.getElementById('prevMonthBtn').addEventListener('click',()=>{habitMonthOffset--;drawHabitGrid();});
+  document.getElementById('nextMonthBtn').addEventListener('click',()=>{habitMonthOffset++;drawHabitGrid();});
+}
+function drawHabitGrid(){
+  const now=new Date(); const targetMonth=new Date(now.getFullYear(),now.getMonth()+habitMonthOffset,1);
+  const year=targetMonth.getFullYear(), month=targetMonth.getMonth();
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  document.getElementById('monthTitle').textContent=targetMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const wrap=document.getElementById('habitGridWrap');
+  let html=`<div class="habit-grid" style="grid-template-columns:120px repeat(${daysInMonth},18px);">`;
+  html+=`<div></div>`;
+  for(let d=1;d<=daysInMonth;d++) html+=`<div style="font-size:.55rem;color:#5f6b90;text-align:center;">${d}</div>`;
+  HABITS.forEach(habit=>{
+    html+=`<div class="habit-name">${habit}</div>`;
+    for(let d=1;d<=daysInMonth;d++){
+      const iso=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const on = state.habitChecks[iso] && state.habitChecks[iso][habit];
+      html+=`<div class="habit-cell ${on?'on':''}" data-date="${iso}" data-habit="${habit}"></div>`;
+    }
+  });
+  html+='</div>';
+  wrap.innerHTML=html;
+  wrap.querySelectorAll('.habit-cell').forEach(cell=>cell.addEventListener('click',async()=>{
+    const {date,habit}=cell.dataset;
+    if(!state.habitChecks[date]) state.habitChecks[date]={};
+    state.habitChecks[date][habit]=!state.habitChecks[date][habit];
+    cell.classList.toggle('on');
+    await saveState(); renderHUD();
+  }));
+}
+
+/* ================= KPI DASHBOARD ================= */
+function renderKPI(){
+  const el=document.getElementById('panel-kpi');
+  const latest=state.kpiSnapshots[state.kpiSnapshots.length-1]||{};
+  el.innerHTML=`<div class="card"><h2>KPI Dashboard</h2><div class="sub">Update your current numbers and save a snapshot to track trends.</div>
+    <div class="grid4" id="kpiInputs"></div>
+    <button class="btn" id="saveKpiBtn" style="margin-top:.6rem;">Save KPI snapshot</button>
+   </div>
+   <div class="card"><h2>Trend</h2><div class="sub">Pick a KPI to chart over time.</div>
+    <select id="kpiSelect"></select>
+    <div id="kpiChart" style="margin-top:.7rem;"></div>
+   </div>`;
+  const wrap=document.getElementById('kpiInputs');
+  KPIS.forEach(k=>{
+    const d=document.createElement('div');
+    d.innerHTML=`<label>${k.label}</label><input type="number" step="0.01" data-key="${k.key}" value="${latest[k.key]||''}">`;
+    wrap.appendChild(d);
+  });
+  document.getElementById('saveKpiBtn').addEventListener('click',async()=>{
+    const snap={date:todayISO()};
+    wrap.querySelectorAll('input').forEach(inp=>snap[inp.dataset.key]=parseFloat(inp.value)||0);
+    state.kpiSnapshots.push(snap);
+    await saveState(); showToast('KPI snapshot saved'); renderKPI(); renderHUD();
+  });
+  const sel=document.getElementById('kpiSelect');
+  sel.innerHTML=KPIS.map(k=>`<option value="${k.key}">${k.label}</option>`).join('');
+  function drawKpiChart(){
+    const key=sel.value;
+    const chartEl=document.getElementById('kpiChart');
+    if(state.kpiSnapshots.length===0){ chartEl.innerHTML='<div class="empty-chart">Save a snapshot to see this chart</div>'; return; }
+    const labels=state.kpiSnapshots.map(s=>s.date);
+    const values=state.kpiSnapshots.map(s=>s[key]||0);
+    chartEl.innerHTML=buildLineSVG(values,labels,'#ffc247');
+  }
+  sel.addEventListener('change',drawKpiChart);
+  drawKpiChart();
+}
+
+/* ================= AI MENTOR ================= */
+function buildStateSummary(){
+  const overallCompanyTasks=COMPANY_PHASES.reduce((a,p)=>a+p.tasks.length,0);
+  let companyDone=0; Object.values(state.companyChecks).forEach(ph=>Object.values(ph).forEach(v=>{if(v)companyDone++;}));
+  const overallBotTasks=BOT_STAGES.reduce((a,s)=>a+s.checklist.length,0);
+  let botDone=0; Object.values(state.botChecks).forEach(st=>Object.values(st).forEach(v=>{if(v)botDone++;}));
+  const days=Object.keys(state.founderLogs).sort();
+  const lastScore=days.length? founderScoreForDay(state.founderLogs[days[days.length-1]]) : 0;
+  return `Company roadmap progress: ${companyDone}/${overallCompanyTasks} tasks done. `+
+   `Trading bot roadmap progress: ${botDone}/${overallBotTasks} tasks done. `+
+   `Most recent founder score: ${lastScore}/100. `+
+   `Skills rated: ${Object.keys(state.skills).length} skills logged.`;
+}
+function renderMentor(){
+  const el=document.getElementById('panel-mentor');
+  el.innerHTML=`<div class="card"><h2>Weekly AI Mentor Check-in</h2><div class="sub">Answer honestly — this gets sent to Claude along with a summary of your tracked progress for real feedback.</div>
+    <div id="mentorQs"></div>
+    <button class="btn" id="submitMentorBtn">Get feedback</button>
+    <div id="mentorResponseWrap"></div>
+   </div>
+   <div class="card"><h2>Past check-ins</h2><div id="mentorHistoryWrap"></div></div>`;
+  const qWrap=document.getElementById('mentorQs');
+  MENTOR_QUESTIONS.forEach((q,i)=>{
+    const d=document.createElement('div'); d.className='mentor-q';
+    d.innerHTML=`<label>${q}</label><textarea rows="2" data-i="${i}"></textarea>`;
+    qWrap.appendChild(d);
+  });
+  document.getElementById('submitMentorBtn').addEventListener('click', submitMentor);
+  const histWrap=document.getElementById('mentorHistoryWrap');
+  histWrap.innerHTML = state.mentorHistory.length? state.mentorHistory.slice().reverse().map(h=>`
+    <div class="history-item"><strong>${h.date}</strong><div class="ai-response">${h.response}</div></div>`).join('') : '<div class="sub">No check-ins yet.</div>';
+}
+async function submitMentor(){
+  const qWrap=document.getElementById('mentorQs');
+  const answers=MENTOR_QUESTIONS.map((q,i)=>({q, a:qWrap.querySelector(`[data-i="${i}"]`).value.trim()||'(no answer)'}));
+  const respWrap=document.getElementById('mentorResponseWrap');
+  respWrap.innerHTML='<div class="ai-response"><span class="spinner"></span>Thinking...</div>';
+  const summary=buildStateSummary();
+  const prompt = `You are a blunt, supportive startup mentor for a solo founder building "Synapse System" — an AI trading tools and education company. `+
+    `Here is their tracked progress summary: ${summary}\n\nHere are their weekly reflection answers:\n`+
+    answers.map(a=>`- ${a.q}\n  ${a.a}`).join('\n')+
+    `\n\nGive: (1) a short honest recap of the week, (2) 2-3 concrete priorities for next week, (3) one thing to stop/automate/delegate, (4) one risk to watch, (5) a rough estimate of how their pace compares to a realistic 10-year plan. Be direct, concise, and specific — no generic motivational filler.`;
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ model:"claude-sonnet-4-6", max_tokens:1000, messages:[{role:"user", content: prompt}] })
+    });
+    const data = await response.json();
+    const text = (data.content||[]).map(b=>b.text||'').join('\n').trim() || 'No response received.';
+    respWrap.innerHTML = `<div class="ai-response">${text}</div>`;
+    state.mentorHistory.push({date:todayISO(), answers, response:text});
+    await saveState();
+    renderMentor();
+  }catch(e){
+    respWrap.innerHTML = '<div class="ai-response">Could not reach the AI mentor right now. Please try again.</div>';
+  }
+}
+
+/* ================= GLOBAL HUD ================= */
+function renderHUD(){
+  const overallCompanyTasks=COMPANY_PHASES.reduce((a,p)=>a+p.tasks.length,0);
+  let companyDone=0; Object.values(state.companyChecks).forEach(ph=>Object.values(ph).forEach(v=>{if(v)companyDone++;}));
+  const companyPct=overallCompanyTasks? Math.round((companyDone/overallCompanyTasks)*100):0;
+
+  const overallBotTasks=BOT_STAGES.reduce((a,s)=>a+s.checklist.length,0);
+  let botDone=0; Object.values(state.botChecks).forEach(st=>Object.values(st).forEach(v=>{if(v)botDone++;}));
+  const botPct=overallBotTasks? Math.round((botDone/overallBotTasks)*100):0;
+
+  const days=Object.keys(state.founderLogs).sort();
+  const lastScore=days.length? founderScoreForDay(state.founderLogs[days[days.length-1]]) : 0;
+
+  let habitStreak=0, d=new Date();
+  while(true){ const iso=d.toISOString().slice(0,10); const day=state.habitChecks[iso]; const any=day && Object.values(day).some(v=>v); if(any){habitStreak++; d.setDate(d.getDate()-1);} else break; }
+
+  const skillVals=Object.values(state.skills); const avgSkill=skillVals.length? Math.round(skillVals.reduce((a,b)=>a+b,0)/skillVals.length):0;
+
+  document.getElementById('globalHud').innerHTML=`
+    <div class="hud-item"><div class="hud-num">${companyPct}%</div><div class="hud-label">Company roadmap</div></div>
+    <div class="hud-item"><div class="hud-num">${botPct}%</div><div class="hud-label">Trading bot</div></div>
+    <div class="hud-item"><div class="hud-num">${lastScore}</div><div class="hud-label">Founder score</div></div>
+    <div class="hud-item"><div class="hud-num">${habitStreak}</div><div class="hud-label">Habit streak</div></div>
+    <div class="hud-item"><div class="hud-num">${avgSkill}%</div><div class="hud-label">Avg skill level</div></div>
+    <div class="hud-item"><div class="hud-num">${state.mentorHistory.length}</div><div class="hud-label">Mentor check-ins</div></div>`;
+}
+
+/* ---------------- INIT ---------------- */
+function showFatalError(label, err){
+  const banner=document.createElement('div');
+  banner.style.cssText='background:#3a1414;border:1px solid #f87171;color:#fecaca;padding:.8rem 1rem;border-radius:10px;margin-bottom:1rem;font-family:monospace;font-size:.75rem;white-space:pre-wrap;';
+  banner.textContent='['+label+'] '+(err && err.message ? err.message : String(err))+(err && err.stack ? '\n'+err.stack : '');
+  document.querySelector('.container').insertBefore(banner, document.querySelector('.hud-card'));
+}
+function safeRun(label, fn){
+  try{ fn(); }catch(err){ console.error(label, err); showFatalError(label, err); }
+}
+try{
+  await loadState();
+}catch(err){ console.error('loadState', err); showFatalError('loadState', err); }
+safeRun('renderVision', renderVision);
+safeRun('renderFounder', renderFounder);
+safeRun('renderDailyOS', renderDailyOS);
+safeRun('renderSkills', renderSkills);
+safeRun('renderRoadmap', renderRoadmap);
+safeRun('renderBot', renderBot);
+safeRun('renderFinancial', renderFinancial);
+safeRun('renderLearning', renderLearning);
+safeRun('renderHabits', renderHabits);
+safeRun('renderKPI', renderKPI);
+safeRun('renderMentor', renderMentor);
+safeRun('renderHUD', renderHUD);
+})();
+</script>
+</body>
+</html>
